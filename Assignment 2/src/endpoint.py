@@ -119,16 +119,31 @@ def retrieve(q, tag="main", run=0):
 
 
 # ---------------------------------------------------------------------------
-# Response parsers. Fill these in from what 01_probe.ipynb shows.
+# Response parsers (format confirmed in 01_probe.ipynb).
+#   /v1/context          -> {"query", "contexts": [{"text", "score", "source", "page"}, ...]}
+#   /v1/chat/completions -> OpenAI chat.completion + "contexts" (same shape) + "sources"
+# Both work on either route, since both return "contexts".
 # ---------------------------------------------------------------------------
 
 def answer_text(rec):
-    return rec["body"]["choices"][0]["message"]["content"]   # OpenAI format; confirm in probe
+    return rec["body"]["choices"][0]["message"]["content"]
+
+
+def chunks(rec):
+    return rec["body"].get("contexts", [])
 
 
 def chunk_texts(rec):
-    raise NotImplementedError("Set the chunk list and text field names after running 01_probe.ipynb")
+    return [c["text"] for c in chunks(rec)]
 
 
 def chunk_sources(rec):
-    raise NotImplementedError("Set the chunk list and source field names after running 01_probe.ipynb")
+    return [c["source"] for c in chunks(rec)]
+
+
+def chunk_scores(rec):
+    return [c["score"] for c in chunks(rec)]
+
+
+def chunk_pages(rec):
+    return [c.get("page") for c in chunks(rec)]
