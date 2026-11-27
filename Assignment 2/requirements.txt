@@ -1,0 +1,1 @@
+ragas, openai, requests, python-dotenv, pandas, numpy, scipy, pymupdf, rapidfuzz, matplotlib
