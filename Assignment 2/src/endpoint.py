@@ -1,0 +1,134 @@
+"""Cached, rate-limit-aware client for the LiteratureExplorer endpoint.
+
+Every request and response is appended to data/raw/endpoint_log.jsonl
+(deliverable 4). A request that already has a successful logged response is
+never sent again, so re-running a notebook costs zero endpoint requests.
+
+Never logged: the base URL and the real API key (both are secret).
+"""
+import hashlib
+import json
+import threading
+import time
+
+import requests
+
+from src.config import ENDPOINT_LOG, EP_API_KEY, EP_BASE_URL, REQUEST_BUDGET
+
+RETRY_STATUSES = (429, 502, 503, 504)
+
+_cache: dict = {}
+_lock = threading.Lock()
+_n_sent = 0          # every HTTP attempt ever made, including failed ones
+
+
+def _load_log():
+    global _n_sent
+    if not ENDPOINT_LOG.exists():
+        return
+    with ENDPOINT_LOG.open(encoding="utf-8") as f:
+        for line in f:
+            if not line.strip():
+                continue
+            rec = json.loads(line)
+            _n_sent += len(rec["attempts"])
+            # Failed attempts stay in the log, but are not cached, so they get retried.
+            if rec["status"] is not None and rec["status"] not in RETRY_STATUSES:
+                _cache[rec["key"]] = rec
+
+
+_load_log()
+
+
+def _make_key(route, payload, raw_body, tag, run, headers):
+    blob = json.dumps([route, payload, raw_body, tag, run, headers], sort_keys=True)
+    return hashlib.sha256(blob.encode()).hexdigest()
+
+
+def call_endpoint(route, payload=None, tag="main", run=0, headers=None, raw_body=None, max_tries=4):
+    """POST to the endpoint, or return the cached response.
+
+    route     "/v1/chat/completions" or "/v1/context"
+    tag       what the call is for ("probe", "main", "coverage", ...); part of the cache key
+    run       change it to repeat the same request on purpose (consistency tests)
+    headers   only for error-handling tests (fake keys); the default uses the real key
+    raw_body  only for malformed-request tests; sent instead of json.dumps(payload)
+    """
+    global _n_sent
+    key = _make_key(route, payload, raw_body, tag, run, headers)
+    if key in _cache:
+        return _cache[key]
+    if _n_sent >= REQUEST_BUDGET:
+        raise RuntimeError(f"Request budget reached ({_n_sent}/{REQUEST_BUDGET}).")
+
+    h = headers if headers is not None else {
+        "Authorization": f"Bearer {EP_API_KEY}", "Content-Type": "application/json"}
+    data = raw_body if raw_body is not None else json.dumps(payload)
+    attempts, body = [], None
+
+    for i in range(max_tries):
+        last = i == max_tries - 1
+        t0 = time.perf_counter()
+        try:
+            r = requests.post(f"{EP_BASE_URL}{route}", headers=h, data=data, timeout=120)
+            attempts.append({"status": r.status_code, "latency_s": round(time.perf_counter() - t0, 3)})
+            if r.status_code in RETRY_STATUSES and not last:
+                time.sleep(5 * 2 ** i)            # polite backoff: 5, 10, 20 s
+                continue
+            try:
+                body = r.json()
+            except ValueError:
+                body = {"_non_json": r.text[:2000]}
+            break
+        except requests.RequestException as e:
+            attempts.append({"status": None, "latency_s": round(time.perf_counter() - t0, 3),
+                             "error": repr(e)})
+            if not last:
+                time.sleep(5 * 2 ** i)
+        finally:
+            _n_sent += 1
+
+    rec = {
+        "key": key, "route": route, "payload": payload, "raw_body": raw_body,
+        "custom_headers": headers is not None, "tag": tag, "run": run,
+        "ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "attempts": attempts,
+        "status": attempts[-1]["status"], "latency_s": attempts[-1]["latency_s"], "body": body,
+    }
+    with _lock:
+        with ENDPOINT_LOG.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        if rec["status"] is not None and rec["status"] not in RETRY_STATUSES:
+            _cache[key] = rec
+    return rec
+
+
+def requests_used():
+    """Total HTTP requests sent to the endpoint so far (counts against the ~1,000 budget)."""
+    return _n_sent
+
+
+def ask(q, tag="main", run=0, history=None):
+    """Retrieval + generation. history = earlier turns, for multi-turn tests."""
+    msgs = (history or []) + [{"role": "user", "content": q}]
+    return call_endpoint("/v1/chat/completions", {"messages": msgs}, tag, run)
+
+
+def retrieve(q, tag="main", run=0):
+    """Retrieval only: the chunks the knowledge base returns for q."""
+    return call_endpoint("/v1/context", {"query": q}, tag, run)
+
+
+# ---------------------------------------------------------------------------
+# Response parsers. Fill these in from what 01_probe.ipynb shows.
+# ---------------------------------------------------------------------------
+
+def answer_text(rec):
+    return rec["body"]["choices"][0]["message"]["content"]   # OpenAI format; confirm in probe
+
+
+def chunk_texts(rec):
+    raise NotImplementedError("Set the chunk list and text field names after running 01_probe.ipynb")
+
+
+def chunk_sources(rec):
+    raise NotImplementedError("Set the chunk list and source field names after running 01_probe.ipynb")

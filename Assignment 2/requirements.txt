@@ -1,1 +1,11 @@
-ragas, openai, requests, python-dotenv, pandas, numpy, scipy, pymupdf, rapidfuzz, matplotlib
+ragas==0.4.4
+openai==3.60.0
+requests==2.34.2
+python-dotenv==1.2.4
+pandas==2.3.3
+numpy==2.2.6
+scipy==1.15.3
+pymupdf==1.28.2
+rapidfuzz==3.14.5
+matplotlib==3.10.9
+ipykernel==7.3.0
