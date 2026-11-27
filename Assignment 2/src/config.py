@@ -15,6 +15,10 @@ RAW = DATA / "raw"
 RESULTS = ROOT / "results"
 ENDPOINT_LOG = RAW / "endpoint_log.jsonl"
 JUDGE_LOG = RAW / "judge_scores.jsonl"
+SHEET_CSV = DATA / "AI Engineering Literature.csv"     # frozen copy of the client's document list
+SHEET_URL = "https://docs.google.com/spreadsheets/d/1D5OBPuy1aj7od7OCEr76brFXTEWnvQQrU2Ylq8nagcY/export?format=csv"
+DOC_CATALOG = DATA / "doc_catalog.csv"
+SEED = 2026
 
 load_dotenv(ROOT / ".env")
 
