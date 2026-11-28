@@ -1,0 +1,4 @@
+route,state,n,median,IQR,p90,p95,max
+/v1/chat/completions,warm,102,0.76,0.41,1.6,1.77,2.04
+/v1/chat/completions,cold,2,1.77,0.78,2.39,2.47,2.54
+/v1/context,warm,448,0.34,0.07,0.41,0.44,2.02

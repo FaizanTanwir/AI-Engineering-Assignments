@@ -1,0 +1,10 @@
+topic,mode,correct_paper_retrieved,n_chunks_from_paper,answer_has_keyword,refusal,answer
+WOLF,follow_up_with_history,True,1,True,False,100 games were played in the evaluation of WOLF.
+WOLF,follow_up_alone,True,1,True,False,100 games were played in its evaluation.
+WOLF,explicit_question,True,5,True,False,100 games were played in the evaluation of the WOLF benchmark.
+DSPy,follow_up_with_history,True,2,True,False,The multi-hop question answering dataset that it was evaluated on is HotPotQA.
+DSPy,follow_up_alone,True,2,True,False,"The multi-hop question answering dataset that it was evaluated on is HotPotQA. This is mentioned in the context from document [1], where it states that the experiments with the multi-hop question-answering design were conducted using the HotPotQA dat"
+DSPy,explicit_question,True,2,True,False,"DSPy was evaluated on the HotPotQA dataset for multi-hop question answering. This is evidenced by the references to HotPotQA in the context, such as the use of HotPotQA benchmarks, the implementation of agent designs for multi-hop question-answering "
+Kimi K2.5,follow_up_with_history,False,0,False,False,The name of the parallel agent orchestration framework is not mentioned in the provided context.
+Kimi K2.5,follow_up_alone,False,0,False,False,"The name of the parallel agent orchestration framework is not explicitly mentioned in the provided context. However, the context does discuss various orchestration patterns and frameworks, such as LangChain, AutoGen, CrewAI, and Semantic Kernel, whic"
+Kimi K2.5,explicit_question,True,5,True,False,The parallel agent orchestration framework in Kimi K2.5 is called Agent Swarm.

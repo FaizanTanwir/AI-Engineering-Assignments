@@ -1,0 +1,11 @@
+,0
+responses,70
+chunks,350
+words per chunk (median),189
+words per chunk (min / max),1 / 245
+reference-list chunks (citation density > 4),0.191
+hyphenated line breaks ('re- call'),0.54
+"missing ligatures ('signifcant', 'fgure')",0.049
+"LaTeX left-overs (\cite, \frac, $...$)",0.003
+invisible U+2028 characters,0.014
+responses with near-duplicate chunks (ratio > 90),0.043

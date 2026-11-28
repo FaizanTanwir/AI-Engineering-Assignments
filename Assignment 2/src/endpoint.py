@@ -33,7 +33,7 @@ def _load_log():
             rec = json.loads(line)
             _n_sent += len(rec["attempts"])
             # Failed attempts stay in the log, but are not cached, so they get retried.
-            if rec["status"] is not None and rec["status"] not in RETRY_STATUSES:
+            if rec.get("once") or (rec["status"] is not None and rec["status"] not in RETRY_STATUSES):
                 _cache[rec["key"]] = rec
 
 
@@ -59,12 +59,13 @@ def _count_request():
         _n_sent += 1
 
 
-def _make_key(route, payload, raw_body, tag, run, headers):
-    blob = json.dumps([route, payload, raw_body, tag, run, headers], sort_keys=True)
-    return hashlib.sha256(blob.encode()).hexdigest()
+def _make_key(route, payload, raw_body, tag, run, headers, method="POST"):
+    parts = [route, payload, raw_body, tag, run, headers] + ([method] if method != "POST" else [])
+    return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()
 
 
-def call_endpoint(route, payload=None, tag="main", run=0, headers=None, raw_body=None, max_tries=4):
+def call_endpoint(route, payload=None, tag="main", run=0, headers=None, raw_body=None, max_tries=4,
+                  method="POST", once=False):
     """POST to the endpoint, or return the cached response.
 
     route     "/v1/chat/completions" or "/v1/context"
@@ -72,10 +73,14 @@ def call_endpoint(route, payload=None, tag="main", run=0, headers=None, raw_body
     run       change it to repeat the same request on purpose (consistency tests)
     headers   only for error-handling tests (fake keys); the default uses the real key
     raw_body  only for malformed-request tests; sent instead of json.dumps(payload)
+    method    "POST" (default) or e.g. "GET" for the error-handling tests
+    once      error-handling tests: send exactly once and cache whatever status comes back (also 5xx)
     """
-    key = _make_key(route, payload, raw_body, tag, run, headers)
+    key = _make_key(route, payload, raw_body, tag, run, headers, method)
     if key in _cache:
         return _cache[key]
+    if once:
+        max_tries = 1
     with _lock:
         if _n_sent >= REQUEST_BUDGET:
             raise RuntimeError(f"Request budget reached ({_n_sent}/{REQUEST_BUDGET}).")
@@ -89,7 +94,8 @@ def call_endpoint(route, payload=None, tag="main", run=0, headers=None, raw_body
         last = i == max_tries - 1
         t0 = time.perf_counter()
         try:
-            r = requests.post(f"{EP_BASE_URL}{route}", headers=h, data=data, timeout=120)
+            r = requests.request(method, f"{EP_BASE_URL}{route}", headers=h,
+                                 data=data if method != "GET" else None, timeout=120)
             attempts.append({"status": r.status_code, "latency_s": round(time.perf_counter() - t0, 3)})
             if r.status_code in RETRY_STATUSES and not last:
                 time.sleep(5 * 2 ** i)            # polite backoff: 5, 10, 20 s
@@ -109,15 +115,41 @@ def call_endpoint(route, payload=None, tag="main", run=0, headers=None, raw_body
 
     rec = {
         "key": key, "route": route, "payload": payload, "raw_body": raw_body,
-        "custom_headers": headers is not None, "tag": tag, "run": run,
+        "custom_headers": headers is not None, "tag": tag, "run": run, "method": method,
         "ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "attempts": attempts,
         "status": attempts[-1]["status"], "latency_s": attempts[-1]["latency_s"], "body": body,
     }
+    if once:
+        rec["once"] = True
     with _lock:
         with ENDPOINT_LOG.open("a", encoding="utf-8") as f:
             f.write(dumps_line(rec) + "\n")
-        if rec["status"] is not None and rec["status"] not in RETRY_STATUSES:
+        if rec["status"] is not None and (once or rec["status"] not in RETRY_STATUSES):
             _cache[key] = rec
+    return rec
+
+
+def record_external(tag, run, payload, fn):
+    """Run a request made outside call_endpoint (e.g. with the official openai client) once, and log it like
+    any other request: counted, cached, never repeated. fn() must return (status, body)."""
+    key = _make_key("external", payload, None, tag, run, None)
+    if key in _cache:
+        return _cache[key]
+    t0 = time.perf_counter()
+    try:
+        status, body = fn()
+    except Exception as e:
+        status, body = None, {"_exception": repr(e)[:1000]}
+    finally:
+        _count_request()
+    rec = {"key": key, "route": "external", "payload": payload, "raw_body": None, "custom_headers": False,
+           "tag": tag, "run": run, "method": "POST", "ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
+           "attempts": [{"status": status, "latency_s": round(time.perf_counter() - t0, 3)}],
+           "status": status, "latency_s": round(time.perf_counter() - t0, 3), "body": body, "once": True}
+    with _lock:
+        with ENDPOINT_LOG.open("a", encoding="utf-8") as f:
+            f.write(dumps_line(rec) + "\n")
+        _cache[key] = rec
     return rec
 
 
