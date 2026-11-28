@@ -2,7 +2,40 @@
 
 Black-box evaluation of a RAG endpoint over 183 AI-engineering papers: Ragas evaluation of its outputs, plus system tests (coverage, latency, error handling).
 
-> Work in progress. Setup and run instructions will be completed at the end of the project.
+> The final report is submitted separately. This README explains how to reproduce every number in it.
+
+## Setup
+
+1. Python 3.10; from the repository root: `python -m venv .venv`, then `.venv\Scripts\pip install -r "Assignment 2/requirements.txt"`.
+2. Create `Assignment 2/.env` with the four variables `EP_BASE_URL`, `EP_API_KEY`, `LEHMUS_BASE_URL`, `LEHMUS_API_KEY` (values from the assignment brief; never committed).
+3. Download the documents (`papers.zip`, link in the brief) and unpack the 183 PDFs into `Assignment 2/data/papers/` (not committed: 1.1 GB).
+4. Lehmus (judge models) is reachable only from the university network **via the VPN** (FortiClient; Eduroam alone is not enough). The endpoint is reachable from anywhere.
+
+## Running
+
+Run the notebooks in `notebooks/` in this order (Restart kernel → Run All). **Every endpoint response and every judge result is cached** (`data/raw/*.jsonl`), so a re-run reproduces all results **without calling the endpoint or the judge again**.
+
+| Notebook | Step | What it does | Needs |
+|---|---|---|---|
+| `01_probe` | 3 | Response format of both routes | cache |
+| `02_catalog_coverage` | 4, 9A | Part A: document catalogue and corpus hygiene; Part B: coverage test | PDFs, cache |
+| `03_testset` | 5 | Stratified sample, drafting, checks, human review, freeze | PDFs, cache (Lehmus only for new drafts) |
+| `04_collect` | 6 | Answers and chunks for the 70 questions, consistency runs | cache |
+| `05_ragas` | 7–8 | Metric plan and justification, Ragas scores, judge trust checks | cache (Lehmus reachable) |
+| `06_system_tests` | 9 | Latency, cold starts, reliability, error handling, API behaviour, multi-turn, robustness, chunk quality | cache |
+| `07_analysis` | 10 | Per-type results with CIs, failure causes, examples, verdict | cache only |
+
+Endpoint requests used: 614 of the ~1,000 allowed (all logged in `data/raw/endpoint_log.jsonl`, deliverable 4).
+
+## Repository layout
+
+- `src/`: reusable code. `endpoint.py` (cached client), `corpus.py` (PDFs), `testset_gen.py`, `llm.py` (Lehmus client), `judge.py` (Ragas), `system_tests.py`, `analysis.py`, `config.py`.
+- `data/`: `testset.csv` (deliverable 3), `collected.jsonl`, `consistency.jsonl`, `doc_catalog.csv`, the client's document list; `data/raw/`: endpoint log, judge scores, LLM drafting log.
+- `results/`: every table and figure used in the report.
+
+## Results in brief
+
+**Verdict: not yet ready for a UI; 4 of 10 acceptance criteria met** (`results/acceptance.csv`). Of the 70 questions, 42 succeed; of the 28 failures, 18 trace to retrieval, 7 to generation and 3 to indexing (`results/failure_attribution.csv`). Key problems: retrieval depends on exact wording, tables and multi-paper questions are not retrieved well with a fixed top-5, 5 of 183 files are not indexed, 26% of answerable questions are refused, the system prompt can be extracted by prompt injection, and answers almost never cite their source paper. Details and recommendations: `notebooks/07_analysis.ipynb`.
 
 ## Test set freeze
 
