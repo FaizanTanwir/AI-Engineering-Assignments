@@ -29,5 +29,17 @@ LEHMUS_API_KEY = os.environ.get("LEHMUS_API_KEY", "")
 
 REQUEST_BUDGET = 1000   # hard limit from the assignment, all endpoint calls included
 
+# Lehmus models (university network / VPN only). Drafting and judging use DIFFERENT
+# models, so the judge never scores against references it wrote (self-preference bias).
+DRAFT_MODEL = "wnofibsjlomanbprgbdp"    # Gemma4 26B MoE: test-set drafting (bulk work)
+JUDGE_MODEL = "azsydsttjnlbfjbgqnwd"    # GPT OSS 120B: Ragas judge (quality)
+EMBED_MODEL = "sxnzyzvwqxurdogkfxoe"    # embeddings for Ragas, max 512 tokens
+LLM_LOG = RAW / "llm_log.jsonl"         # every Lehmus call (cached), separate from endpoint log
+
+TESTSET_DOCS = DATA / "testset_docs.csv"     # the sampled documents
+TESTSET_DRAFT = DATA / "testset_draft.csv"   # LLM drafts + automatic checks (regenerated on every run)
+TESTSET_REVIEW = DATA / "testset_review.xlsx"  # human review copy: created once, never overwritten
+TESTSET = DATA / "testset.csv"               # final reviewed, frozen test set (deliverable 3)
+
 for _d in (RAW, RESULTS):
     _d.mkdir(parents=True, exist_ok=True)
