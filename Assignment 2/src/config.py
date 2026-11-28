@@ -40,6 +40,8 @@ TESTSET_DOCS = DATA / "testset_docs.csv"     # the sampled documents
 TESTSET_DRAFT = DATA / "testset_draft.csv"   # LLM drafts + automatic checks (regenerated on every run)
 TESTSET_REVIEW = DATA / "testset_review.xlsx"  # human review copy: created once, never overwritten
 TESTSET = DATA / "testset.csv"               # final reviewed, frozen test set (deliverable 3)
+COLLECTED = DATA / "collected.jsonl"         # test set + endpoint answers and chunks, one line per question
+CONSISTENCY = DATA / "consistency.jsonl"     # repeated runs of 15 questions (stability)
 
 for _d in (RAW, RESULTS):
     _d.mkdir(parents=True, exist_ok=True)

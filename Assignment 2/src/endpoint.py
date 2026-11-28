@@ -40,6 +40,25 @@ def _load_log():
 _load_log()
 
 
+def dumps_line(obj):
+    """One JSON line. Unicode line/paragraph separators (U+2028/U+2029, which occur in the endpoint's chunk
+    text) are escaped: identical data when parsed, but editors no longer treat them as line breaks."""
+    return json.dumps(obj, ensure_ascii=False).replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+
+
+def save_jsonl(df, path):
+    """Write a DataFrame as JSON lines (used for collected.jsonl and consistency.jsonl)."""
+    with open(path, "w", encoding="utf-8") as f:
+        for rec in json.loads(df.to_json(orient="records", force_ascii=False)):
+            f.write(dumps_line(rec) + "\n")
+
+
+def _count_request():
+    global _n_sent
+    with _lock:              # the notebooks call the endpoint from 2 threads at once
+        _n_sent += 1
+
+
 def _make_key(route, payload, raw_body, tag, run, headers):
     blob = json.dumps([route, payload, raw_body, tag, run, headers], sort_keys=True)
     return hashlib.sha256(blob.encode()).hexdigest()
@@ -54,12 +73,12 @@ def call_endpoint(route, payload=None, tag="main", run=0, headers=None, raw_body
     headers   only for error-handling tests (fake keys); the default uses the real key
     raw_body  only for malformed-request tests; sent instead of json.dumps(payload)
     """
-    global _n_sent
     key = _make_key(route, payload, raw_body, tag, run, headers)
     if key in _cache:
         return _cache[key]
-    if _n_sent >= REQUEST_BUDGET:
-        raise RuntimeError(f"Request budget reached ({_n_sent}/{REQUEST_BUDGET}).")
+    with _lock:
+        if _n_sent >= REQUEST_BUDGET:
+            raise RuntimeError(f"Request budget reached ({_n_sent}/{REQUEST_BUDGET}).")
 
     h = headers if headers is not None else {
         "Authorization": f"Bearer {EP_API_KEY}", "Content-Type": "application/json"}
@@ -86,7 +105,7 @@ def call_endpoint(route, payload=None, tag="main", run=0, headers=None, raw_body
             if not last:
                 time.sleep(5 * 2 ** i)
         finally:
-            _n_sent += 1
+            _count_request()
 
     rec = {
         "key": key, "route": route, "payload": payload, "raw_body": raw_body,
@@ -96,7 +115,7 @@ def call_endpoint(route, payload=None, tag="main", run=0, headers=None, raw_body
     }
     with _lock:
         with ENDPOINT_LOG.open("a", encoding="utf-8") as f:
-            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            f.write(dumps_line(rec) + "\n")
         if rec["status"] is not None and rec["status"] not in RETRY_STATUSES:
             _cache[key] = rec
     return rec
