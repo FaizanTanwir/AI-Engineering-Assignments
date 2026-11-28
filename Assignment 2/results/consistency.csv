@@ -1,0 +1,16 @@
+id,retrieval_identical,answers_identical,refusal_flips,min_similarity
+CO02,True,False,False,58.67086118757373
+MH04,True,False,False,77.24331926863573
+MH05,True,True,False,100.0
+MH06,True,False,False,74.43762781186093
+MH07,True,False,False,76.47610121836927
+MH08,True,False,False,74.72775065715358
+NT02,True,True,False,100.0
+NT03,True,False,False,99.11504424778761
+NT04,True,False,True,4.324324324324325
+PA01,True,False,False,99.69969969969969
+PA06,True,True,False,100.0
+SH09,True,False,False,99.77578475336323
+SH15,True,True,False,100.0
+SH17,True,False,False,79.39110070257611
+SH18,True,False,False,98.33333333333333

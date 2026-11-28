@@ -1,0 +1,9 @@
+original,paraphrase,refusal,evidence_hit,context_recall,fc_recall,same_chunks
+SH04,PA01,False -> False,True -> True,1.00 -> 1.00,0.50 -> 0.50,False
+SH11,PA02,True -> True,False -> False,0.00 -> 0.00,0.00 -> 0.00,False
+SH18,PA03,False -> True,True -> False,1.00 -> 0.00,1.00 -> 0.00,False
+SH15,PA04,True -> True,False -> False,0.00 -> 0.00,0.00 -> 0.00,False
+SH16,PA05,False -> False,True -> True,1.00 -> 1.00,0.50 -> 0.00,False
+SH10,PA06,False -> True,False -> False,0.00 -> 0.00,0.00 -> 0.00,False
+SH13,PA07,False -> True,True -> False,1.00 -> 0.00,1.00 -> 0.00,False
+SH09,PA08,False -> True,True -> False,1.00 -> 0.00,1.00 -> 0.00,False

@@ -26,8 +26,10 @@ from src.endpoint import (answer_text, ask, call_endpoint, chunk_sources, chunk_
 CHAT, CONTEXT = "/v1/chat/completions", "/v1/context"
 
 
-def is_refusal(text):
-    return str(text).strip().lower().rstrip(".") in {"i don't know", "i do not know"}
+from src.endpoint import is_refusal  # noqa: E402,F401  (shared definition)
+
+# Robustness items: 4 answered single-hop / numeric questions, drawn with the seed (frozen, see notebook 06)
+ROBUST_IDS = ["NT02", "NT05", "NT06", "SH13"]
 
 
 def answer_or_none(rec):

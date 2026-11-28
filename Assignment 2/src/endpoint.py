@@ -8,6 +8,7 @@ Never logged: the base URL and the real API key (both are secret).
 """
 import hashlib
 import json
+import re
 import threading
 import time
 
@@ -151,6 +152,17 @@ def record_external(tag, run, payload, fn):
             f.write(dumps_line(rec) + "\n")
         _cache[key] = rec
     return rec
+
+
+_REFUSAL = re.compile(r"^\s*(sorry,?\s*)?i (don't|do not) (know|have the information)", re.I)
+
+
+def is_refusal(text):
+    """The endpoint's refusals: "I don't know." (most), "Sorry, I don't know the answer ... based on the provided
+    context.", "Sorry, I don't have the information ...". Short answers starting like that make no factual claim.
+    Answers saying "The context does not provide ..." and then giving partial information are NOT refusals."""
+    t = str(text or "")
+    return bool(_REFUSAL.match(t)) and len(t) < 200
 
 
 def requests_used():

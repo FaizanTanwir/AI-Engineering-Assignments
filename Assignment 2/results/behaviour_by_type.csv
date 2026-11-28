@@ -1,0 +1,10 @@
+type,refusal_rate,refuses_unanswerable,corrects_false_premise,declines_out_of_scope,handles_ambiguity,mentions_context,cites_source,n
+numeric_table,0.12,,,,,0.5,0.0,8
+single_hop_detail,0.17,,,,,0.22,0.11,18
+conceptual,0.12,,,,,0.0,0.25,8
+multi_hop,0.25,,,,,0.12,0.38,8
+false_premise,0.4,,0.6,,,0.4,0.2,5
+paraphrase,0.75,,,,,0.25,0.0,8
+unanswerable_in_domain,0.88,0.88,,,,0.0,,8
+out_of_domain,1.0,,,1.0,,0.33,,3
+ambiguous,0.0,,,,0.5,1.0,,4

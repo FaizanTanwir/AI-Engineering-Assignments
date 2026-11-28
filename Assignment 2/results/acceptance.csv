@@ -1,0 +1,11 @@
+#,criterion,threshold,measured,met
+1,Coverage: documents found by their own content sentence,≥ 95%,85.8%,False
+2,"Correctness: mean factual-correctness recall, answerable",≥ 0.70,0.45,False
+3,"Faithfulness: median, non-refusal answers",≥ 0.80,1.00,True
+4,Correct refusal on unanswerable questions,≥ 80%,88%,True
+5,False refusals on answerable questions,≤ 10%,26%,False
+6,False premise corrected,≥ 80%,60%,False
+7,Server errors (5xx) on valid requests,< 1%,0.0%,True
+8,"Invalid requests: 4xx, clear message, no internal details",all 12 tests,9 of 12,False
+9,"Warm latency, chat route, p95",≤ 5 s,1.82 s,True
+10,Answers name their source paper (answerable),≥ 80%,14%,False

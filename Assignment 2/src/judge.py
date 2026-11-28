@@ -395,10 +395,10 @@ def write_sheet(df, path, choice_col, choices=("yes", "no")):
 # ---------------------------------------------------------------------------
 # Inputs and summaries
 # ---------------------------------------------------------------------------
-def is_refusal(response):
-    """The endpoint's refusal is the exact answer "I don't know." (22 of 70 answers). It makes no factual
-    claim, so faithfulness is not applicable to it (GPT-OSS would turn it into a 'claim' and score 0)."""
-    return str(response).strip().lower().rstrip(".") in {"i don't know", "i do not know"}
+from src.endpoint import is_refusal  # noqa: E402  (one definition for judge, system tests and analysis)
+
+# Drawn with an earlier, narrower refusal rule (exact "I don't know."); frozen so cached judge results stay valid.
+STABILITY_IDS = ['CO02', 'CO03', 'CO04', 'CO06', 'CO08', 'MH04', 'NT08', 'SH12', 'SH14', 'SH16']
 
 
 def rows_from(collected):
@@ -408,10 +408,9 @@ def rows_from(collected):
              "contexts": list(r.chat_contexts), "reference": r.reference} for r in collected.itertuples()]
 
 
-def stability_ids(collected, n=10, seed=2026):
-    """Items re-scored by the main judge (run=1): answerable, non-refusal answers, seeded."""
-    pool = collected[collected["type"].isin(ANSWERABLE) & ~collected["response"].map(is_refusal)]
-    return sorted(pool.sample(n, random_state=seed)["id"])
+def stability_ids(collected=None):
+    """Items re-scored by the main judge (run=1): 10 answerable, non-refusal answers, drawn with the seed."""
+    return list(STABILITY_IDS)
 
 
 def by_type(long, collected):
