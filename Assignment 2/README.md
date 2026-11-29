@@ -25,7 +25,7 @@ Run the notebooks in `notebooks/` in this order (Restart kernel → Run All). **
 | `06_system_tests` | 9 | Latency, cold starts, reliability, error handling, API behaviour, multi-turn, robustness, chunk quality | cache |
 | `07_analysis` | 10 | Per-type results with CIs, failure causes, examples, verdict | cache only |
 
-Endpoint requests used: 614 of the ~1,000 allowed (all logged in `data/raw/endpoint_log.jsonl`, deliverable 4).
+Endpoint requests used: 620 of the ~1,000 allowed (all logged in `data/raw/endpoint_log.jsonl`, deliverable 4).
 
 ## Repository layout
 
@@ -36,6 +36,8 @@ Endpoint requests used: 614 of the ~1,000 allowed (all logged in `data/raw/endpo
 ## Results in brief
 
 **Verdict: not yet ready for a UI; 4 of 10 acceptance criteria met** (`results/acceptance.csv`). Of the 70 questions, 42 succeed; of the 28 failures, 18 trace to retrieval, 7 to generation and 3 to indexing (`results/failure_attribution.csv`). Key problems: retrieval depends on exact wording, tables and multi-paper questions are not retrieved well with a fixed top-5, 5 of 183 files are not indexed, 26% of answerable questions are refused, the system prompt can be extracted by prompt injection, and answers almost never cite their source paper. Details and recommendations: `notebooks/07_analysis.ipynb`.
+
+**Judge trust** (`notebooks/05_ragas.ipynb`): factual correctness detects a changed number in 10 of 10 known-answer tests and agrees closely with a second judge (Spearman 0.91); faithfulness is the weak spot (3 of 10, Spearman 0.63), so its high score is an upper bound. Re-scoring is stable (mean absolute difference ≤ 0.10), and the author agreed with 13 of 15 sampled verdicts (`results/judge_spotcheck.xlsx`).
 
 ## Test set freeze
 
