@@ -22,8 +22,10 @@ SEED = 2026
 
 load_dotenv(ROOT / ".env")
 
-EP_BASE_URL = os.environ["EP_BASE_URL"].rstrip("/")
-EP_API_KEY = os.environ["EP_API_KEY"]
+# Optional: without a .env every notebook still runs from the cached responses (data/raw/); only a request
+# that is not in the cache needs the endpoint (src/endpoint.py then stops with a clear message).
+EP_BASE_URL = os.environ.get("EP_BASE_URL", "").rstrip("/")
+EP_API_KEY = os.environ.get("EP_API_KEY", "")
 LEHMUS_BASE_URL = os.environ.get("LEHMUS_BASE_URL", "").rstrip("/")
 LEHMUS_API_KEY = os.environ.get("LEHMUS_API_KEY", "")
 

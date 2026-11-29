@@ -14,7 +14,17 @@ from openai import OpenAI
 
 from src.config import LEHMUS_API_KEY, LEHMUS_BASE_URL, LLM_LOG
 
-_client = OpenAI(base_url=LEHMUS_BASE_URL, api_key=LEHMUS_API_KEY, timeout=180, max_retries=0)
+_client = None
+
+
+def _get_client():
+    """Created on first use, so cached runs work without Lehmus credentials."""
+    global _client
+    if _client is None:
+        _client = OpenAI(base_url=LEHMUS_BASE_URL, api_key=LEHMUS_API_KEY, timeout=180, max_retries=0)
+    return _client
+
+
 _cache: dict = {}
 _lock = threading.Lock()
 
@@ -35,7 +45,7 @@ def chat(model, messages, tag="", temperature=0.0, max_tokens=1500, max_tries=4)
     for i in range(max_tries):
         t0 = time.perf_counter()
         try:
-            r = _client.chat.completions.create(model=model, messages=messages,
+            r = _get_client().chat.completions.create(model=model, messages=messages,
                                                 temperature=temperature, max_tokens=max_tokens)
             reply = r.choices[0].message.content or ""
             rec = {"key": key, "tag": tag, "model": model, "messages": messages, "temperature": temperature,

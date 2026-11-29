@@ -80,6 +80,9 @@ def call_endpoint(route, payload=None, tag="main", run=0, headers=None, raw_body
     key = _make_key(route, payload, raw_body, tag, run, headers, method)
     if key in _cache:
         return _cache[key]
+    if not EP_BASE_URL:
+        raise RuntimeError(f"Not in the cache ({route}, tag={tag!r}) and no endpoint configured: "
+                           "set EP_BASE_URL and EP_API_KEY in Assignment 2/.env (see .env.example).")
     if once:
         max_tries = 1
     with _lock:
@@ -136,6 +139,8 @@ def record_external(tag, run, payload, fn):
     key = _make_key("external", payload, None, tag, run, None)
     if key in _cache:
         return _cache[key]
+    if not EP_BASE_URL:
+        raise RuntimeError(f"Not in the cache (external, tag={tag!r}) and no endpoint configured (see .env.example).")
     t0 = time.perf_counter()
     try:
         status, body = fn()

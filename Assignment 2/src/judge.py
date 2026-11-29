@@ -222,7 +222,6 @@ async def score_rows(rows, judge_name, metrics=None, run=0, label="main", max_tr
     label:   what this scoring is for ("main", "perturbation", ...), stored with each result.
     Returns the number of newly computed results.
     """
-    scorers = make_scorers(judge_name)
     done = _done_keys()
     sem = asyncio.Semaphore(MAX_CONCURRENCY)
     lock = asyncio.Lock()
@@ -234,6 +233,12 @@ async def score_rows(rows, judge_name, metrics=None, run=0, label="main", max_tr
             h = _input_hash(row, m)
             if (row["id"], m, judge_name, run, h, label) not in done:
                 todo.append((row, m, h))
+    if not todo:                      # everything cached: no judge client needed (runs without Lehmus / .env)
+        return 0
+    if not LEHMUS_BASE_URL:
+        raise RuntimeError(f"{len(todo)} results are not cached and no judge is configured: "
+                           "set LEHMUS_BASE_URL and LEHMUS_API_KEY in Assignment 2/.env (see .env.example).")
+    scorers = make_scorers(judge_name)
 
     async def one(row, m, h):
         value, reason, err, t0 = None, None, None, time.perf_counter()
@@ -254,9 +259,8 @@ async def score_rows(rows, judge_name, metrics=None, run=0, label="main", max_tr
             with JUDGE_LOG.open("a", encoding="utf-8") as f:
                 f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
-    if todo:
-        print(f"{judge_name}: scoring {len(todo)} results ({MAX_CONCURRENCY} in parallel) ...")
-        await asyncio.gather(*[one(*t) for t in todo])
+    print(f"{judge_name}: scoring {len(todo)} results ({MAX_CONCURRENCY} in parallel) ...")
+    await asyncio.gather(*[one(*t) for t in todo])
     return len(todo)
 
 
