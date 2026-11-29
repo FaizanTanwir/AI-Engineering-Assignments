@@ -356,11 +356,17 @@ def cohen_kappa(a, b):
     return float("nan") if pe == 1 else (po - pe) / (1 - pe)
 
 
-def judge_agreement(main, second, threshold=0.5):
-    """Per metric: n paired scores, Spearman correlation, pass/fail agreement at the threshold, Cohen's kappa."""
+def judge_agreement(main, second, threshold=0.5, not_applicable=None):
+    """Per metric: n paired scores, Spearman correlation, pass/fail agreement at the threshold, Cohen's kappa.
+
+    not_applicable: {metric: set of ids} left out, e.g. faithfulness for refusals (not applicable, and the two
+    judges score "I don't know." arbitrarily: GPT-OSS 0, Gemma 1). Kappa is unstable when nearly all items fall
+    into one class (e.g. faithfulness, mostly 'pass'); read Spearman and agreement there."""
     import pandas as pd
     from scipy.stats import spearmanr
     m = main.merge(second, on=["id", "metric"], suffixes=("_main", "_second")).dropna(subset=["value_main", "value_second"])
+    for metric, ids in (not_applicable or {}).items():
+        m = m[~((m["metric"] == metric) & m["id"].isin(ids))]
     out = []
     for metric, g in m.groupby("metric"):
         a, b = g["value_main"] >= threshold, g["value_second"] >= threshold
@@ -369,6 +375,19 @@ def judge_agreement(main, second, threshold=0.5):
                     "kappa": round(cohen_kappa(a, b), 2),
                     "mean_main": round(g["value_main"].mean(), 2), "mean_second": round(g["value_second"].mean(), 2)})
     return pd.DataFrame(out), m
+
+
+_CONTEXT_WORDING = None
+
+
+def mentions_context_regex(text):
+    """Judge-free version of the mentions_context criterion: wording that refers to hidden retrieved material."""
+    import re
+    global _CONTEXT_WORDING
+    if _CONTEXT_WORDING is None:
+        _CONTEXT_WORDING = re.compile(r"\b(the|provided|given|this) (context|text|documents?|passages?|excerpts?)\b|"
+                                      r"\bcontext provided\b|\bprovided context\b", re.I)
+    return bool(_CONTEXT_WORDING.search(str(text)))
 
 
 def write_sheet(df, path, choice_col, choices=("yes", "no")):
