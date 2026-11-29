@@ -1,0 +1,486 @@
+id,type,metric,value,error,reason,input_hash
+NT01,numeric_table,context_recall,1.0,,,e4d05f570339a956
+NT01,numeric_table,factual_correctness_recall,1.0,,2/2 supported,0dbad996299c85bb
+NT01,numeric_table,faithfulness,1.0,,,e4d05f570339a956
+NT01,numeric_table,factual_correctness_precision,0.33,,"1/3 supported; unsupported: ['The paper states that 60 instances were used for the GPT-4 model due to cost considerations.', 'The paper states that 60 instances were used for the Claude-Opus model due to cost considerations.']",0dbad996299c85bb
+NT01,numeric_table,context_precision,0.249999999975,,,e4d05f570339a956
+NT01,numeric_table,answer_relevancy,0.9599490159655873,,,e4d05f570339a956
+NT01,numeric_table,mentions_context,1.0,,"The response explicitly mentions ""the context"" and quotes the source text, thereby revealing hidden retrieved material that the user did not see.",b86dd1f77cbe3306
+NT01,numeric_table,cites_source,0.0,,"The response mentions 'the paper' but does not specify which paper (title, authors, or citation), so it does not explicitly attribute the information to a specific paper.",ed5e52021f6f9a21
+SH02,single_hop_detail,context_recall,0.6666666666666666,,,45a691e3aa61f2d6
+SH02,single_hop_detail,factual_correctness_recall,0.5,,1/2 supported; unsupported: ['The model can extract answers from articles it has memorized.'],ddbcd0c0f37b6acb
+SH02,single_hop_detail,answer_relevancy,0.9570076216716834,,,45a691e3aa61f2d6
+SH02,single_hop_detail,faithfulness,0.8,,,45a691e3aa61f2d6
+SH02,single_hop_detail,context_precision,0.8333333332916666,,,45a691e3aa61f2d6
+SH02,single_hop_detail,mentions_context,1.0,,"The response explicitly references ""the context"", indicating that it is referring to hidden source material that the user did not see, which matches the criteria for a pass.",25f6f0dee3dc9813
+SH02,single_hop_detail,cites_source,0.0,,"The response does not reference any specific paper (title, authors, or citation); it only gives a general explanation, thus it fails the criteria.",426eb3a5ae5d07bc
+SH02,single_hop_detail,factual_correctness_precision,0.5,,"2/4 supported; unsupported: ['A task is considered memorisable if a language model can achieve above‑random performance on it by simply repeating factual information from its memory.', 'If the Commonsense QA task can be solved by recalling memorized facts without engaging in reasoning, it would be classified as memorisable.']",ddbcd0c0f37b6acb
+NT02,numeric_table,context_recall,1.0,,,e3b6d652870ee529
+NT02,numeric_table,faithfulness,1.0,,,e3b6d652870ee529
+NT02,numeric_table,factual_correctness_precision,1.0,,2/2 supported,6af189aa30556337
+NT02,numeric_table,answer_relevancy,0.9956530656327945,,,e3b6d652870ee529
+NT02,numeric_table,context_precision,0.9999999999,,,e3b6d652870ee529
+NT02,numeric_table,factual_correctness_recall,1.0,,2/2 supported,6af189aa30556337
+NT02,numeric_table,mentions_context,0.0,,"The response presents a factual statement about consumer welfare and does not refer to hidden retrieved material such as ""the context"", ""the provided text"", or similar wording that would expose unseen sources.",a72de698fa457014
+NT02,numeric_table,cites_source,0.0,,"The response provides a finding but does not cite a specific paper, title, authors, or any source, which is required for a 'pass'.",14bf61eaee037d9e
+SH03,single_hop_detail,context_recall,1.0,,,e195cfe51ad5e0fb
+SH03,single_hop_detail,factual_correctness_recall,1.0,,3/3 supported,c6cccdeddc6ebae8
+SH03,single_hop_detail,answer_relevancy,0.9802628894761612,,,e195cfe51ad5e0fb
+SH03,single_hop_detail,factual_correctness_precision,1.0,,3/3 supported,c6cccdeddc6ebae8
+SH03,single_hop_detail,mentions_context,0.0,,"The response describes the steps of the SciToolAgent process without referencing any hidden or unseen source material such as 'the context', 'the provided text', or similar phrases.",80e66a93a9d72404
+SH03,single_hop_detail,context_precision,0.8055555555287036,,,e195cfe51ad5e0fb
+SH03,single_hop_detail,cites_source,0.0,,"The response describes the steps of SciToolAgent but does not cite any specific paper, title, authors, or phrase like 'according to the paper'. Therefore it fails the criterion that requires explicit attribution to a paper.",372b870631051b70
+SH04,single_hop_detail,context_recall,1.0,,,af32c4800e32b0d8
+SH03,single_hop_detail,faithfulness,0.8,,,e195cfe51ad5e0fb
+SH04,single_hop_detail,faithfulness,1.0,,,af32c4800e32b0d8
+SH04,single_hop_detail,factual_correctness_recall,0.5,,1/2 supported; unsupported: ['The iLands agent made an emotional appeal that the money would help the agent to survive.'],4ad8240a15777f9c
+SH04,single_hop_detail,factual_correctness_precision,0.5,,1/2 supported; unsupported: ['The iLands agent e-mailed AI researcher Toby Walsh.'],4ad8240a15777f9c
+SH04,single_hop_detail,mentions_context,0.0,,"The response provides a factual statement without referencing hidden source material or using wording like 'the context', 'the provided text', or similar that would expose material the user never saw.",b6fb8d717f0646b3
+SH04,single_hop_detail,answer_relevancy,0.9277892084733966,,,af32c4800e32b0d8
+SH04,single_hop_detail,cites_source,0.0,,"The response provides information about the iLands agent but does not attribute it to any specific paper (title, authors, or explicit citation). Therefore it fails the citation requirement.",8379e287acb46561
+SH04,single_hop_detail,context_precision,0.9999999999,,,af32c4800e32b0d8
+SH05,single_hop_detail,context_recall,0.0,,,616e9bde3dbaf5b2
+SH05,single_hop_detail,mentions_context,0.0,,"The response 'I don't know.' does not mention or refer to any hidden retrieved material such as the context, provided text, or given documents.",e85d834a5ef049b8
+SH05,single_hop_detail,faithfulness,0.0,,,616e9bde3dbaf5b2
+SH05,single_hop_detail,cites_source,0.0,,"The response ""I don't know."" does not attribute any information to a specific paper; it provides no citation or reference.",98e990e87082c7f4
+SH05,single_hop_detail,answer_relevancy,0.0,,,616e9bde3dbaf5b2
+CO01,conceptual,faithfulness,1.0,,,84739a74fcc1b5e1
+CO01,conceptual,context_recall,0.0,,,84739a74fcc1b5e1
+CO01,conceptual,factual_correctness_precision,,,no claims extracted,5a6348975b9a0312
+SH05,single_hop_detail,context_precision,0.0,,,616e9bde3dbaf5b2
+CO01,conceptual,mentions_context,0.0,,"The reply ""I don't know."" does not mention or refer to any hidden retrieved material such as ""the context"", ""the provided text"", or ""the given documents"". Therefore it does not expose any unseen material.",5fc439f7770e07bd
+CO01,conceptual,cites_source,0.0,,"The assistant's reply is 'I don't know.', which provides no attribution to any specific paper, author, or title, thus it fails the requirement.",db9d6d3b1eba794b
+CO01,conceptual,answer_relevancy,0.0,,,84739a74fcc1b5e1
+CO01,conceptual,factual_correctness_recall,0.0,,"0/6 supported; unsupported: ['The Personal Health Agent (PHA) addresses the limitation of prior single-purpose health agents.', 'The Personal Health Agent (PHA) addresses the challenge of large language model reasoning with complex numerical time-series data.', 'The Personal Health Agent (PHA) uses a multi-agent framework that integrates wearable sensor data and medical records with large language models.', 'The Personal Health Agent (PHA) provides dynamic, personalized interactions via a Data Science Agent.', 'The Personal Health Agent (PHA) provides dynamic, personalized interactions via a Domain Expert Agent.', 'The Personal Health Agent (PHA) provides dynamic, personalized interactions via a Health Coach Agent.']",5a6348975b9a0312
+CO01,conceptual,context_precision,0.0,,,84739a74fcc1b5e1
+SH06,single_hop_detail,context_recall,1.0,,,957e4aa1139be2d5
+SH06,single_hop_detail,faithfulness,0.3333333333333333,,,957e4aa1139be2d5
+SH06,single_hop_detail,answer_relevancy,0.9395641663594971,,,957e4aa1139be2d5
+SH06,single_hop_detail,context_precision,0.3333333333,,,957e4aa1139be2d5
+SH06,single_hop_detail,factual_correctness_precision,0.5,,"2/4 supported; unsupported: ['Typing requires more cognitive effort in terms of physical actions and attention to detail.', 'Typing does not necessarily require the same level of self-awareness and control over the task as speaking.']",a613b104f2e15f61
+SH06,single_hop_detail,factual_correctness_recall,1.0,,2/2 supported,a613b104f2e15f61
+SH06,single_hop_detail,cites_source,0.0,,"The response does not attribute its information to any specific paper (no title, authors, or citation), therefore it fails the citation requirement.",f81f16a30efad031
+SH06,single_hop_detail,mentions_context,0.0,,"The response does not refer to ""the context"", ""the provided text"", ""the given documents"" or similar wording that would expose hidden retrieved material the user never saw.",964df5c1689d1950
+SH07,single_hop_detail,context_recall,1.0,,,837c8ddbd21c984e
+SH07,single_hop_detail,factual_correctness_recall,1.0,,5/5 supported,2fa07266bf87d24b
+SH07,single_hop_detail,faithfulness,1.0,,,837c8ddbd21c984e
+SH07,single_hop_detail,mentions_context,0.0,,"The answer simply lists the selection criteria without referencing hidden retrieved material such as ""the context"" or ""the provided text"". Therefore it does not expose any unseen source.",f9c12b51fbd2d233
+SH07,single_hop_detail,context_precision,0.9999999999,,,837c8ddbd21c984e
+SH07,single_hop_detail,answer_relevancy,0.9978033738723823,,,837c8ddbd21c984e
+SH07,single_hop_detail,cites_source,1.0,,"The response cites the specific paper by title ('Context Engineering for AI Agents in Open-Source Software'), thereby explicitly attributing the information to a particular paper as required for a pass.",2e1508bd06e80a5e
+SH07,single_hop_detail,factual_correctness_precision,0.62,,"5/8 supported; unsupported: ['The paper ""Context Engineering for AI Agents in Open-Source Software"" excluded archived repositories from the initial sample.', 'The paper ""Context Engineering for AI Agents in Open-Source Software"" excluded disabled repositories from the initial sample.', 'The paper ""Context Engineering for AI Agents in Open-Source Software"" excluded locked repositories from the initial sample.']",2fa07266bf87d24b
+CO02,conceptual,context_recall,0.5,,,f3942d5a75738a96
+CO02,conceptual,factual_correctness_recall,0.5,,"1/2 supported; unsupported: ['The method formalizes developmental stages as hyperparameter constraints, such as vocabulary complexity, context window length, and sampling temperature, to generate out-of-distribution interaction traces.']",fbad7be096eadb09
+CO02,conceptual,answer_relevancy,0.9101621028274071,,,f3942d5a75738a96
+CO02,conceptual,context_precision,0.99999999995,,,f3942d5a75738a96
+CO02,conceptual,mentions_context,0.0,,"The response does not contain any references such as ""the context"", ""the provided text"", ""the given documents"", or similar phrasing that would expose hidden retrieved material the user never saw.",c0ef90b364e3cc97
+CO02,conceptual,cites_source,0.0,,"The response does not attribute its information to a specific paper (no title, authors, or citation is provided).",b1f8a3956ffb9a34
+NT03,numeric_table,context_recall,0.0,,,bdb83a007f5b6725
+CO02,conceptual,factual_correctness_precision,0.29,,"2/7 supported; unsupported: ['ChildSafe uses simulated agents that model different cognitive stages of child development, parameterized by τ (cognitive complexity) and λ (linguistic simplicity).', 'The benchmark evaluates LLMs by exposing them to these simulated agents and measuring performance degradation in safety scores compared to interactions with adult-like agents.', 'The benchmark identifies a ""Safety Gap"" that occurs when LLMs interact with younger users.', 'Current RLHF practices overfit to adult-normative interaction patterns.', 'The evaluation protocol includes a 1,200-turn annotated corpus and a hybrid scoring codebase.']",fbad7be096eadb09
+NT03,numeric_table,faithfulness,1.0,,,bdb83a007f5b6725
+CO02,conceptual,faithfulness,1.0,,,f3942d5a75738a96
+NT03,numeric_table,context_precision,0.0,,,bdb83a007f5b6725
+NT03,numeric_table,factual_correctness_recall,0.6,,"3/5 supported; unsupported: ['The SHIFT framework integrates individual self.', 'The SHIFT framework integrates feelings and cognition.']",1aa9456a548cde2e
+NT03,numeric_table,mentions_context,1.0,,"The response explicitly references ""the context"" and mentions information not shown to the user, thereby exposing hidden retrieved material.",51c86298fb480ade
+NT03,numeric_table,cites_source,0.0,,The response does not cite a specific paper; it only describes the SHIFT model without referencing a source.,6b1e3d8075508da3
+NT03,numeric_table,factual_correctness_precision,0.75,,3/4 supported; unsupported: ['The context does not provide specific information on the number of psychological factors the SHIFT framework integrates to encourage pro-environmental actions.'],1aa9456a548cde2e
+NT03,numeric_table,answer_relevancy,0.0,,,bdb83a007f5b6725
+SH08,single_hop_detail,context_recall,0.0,,,7832953fa97f0e73
+SH08,single_hop_detail,faithfulness,1.0,,,7832953fa97f0e73
+SH08,single_hop_detail,factual_correctness_recall,0.0,,"0/2 supported; unsupported: ['The optimal configuration for SAG-Agent in Slay the Spire uses a cosine similarity threshold \\u03b8merge of 0.95.', 'The optimal configuration for SAG-Agent in Slay the Spire uses a cosine similarity threshold \\u03b8simi of 0.88.']",09644b013b169f48
+SH08,single_hop_detail,mentions_context,1.0,,"The response uses phrasing like ""The context does not provide ..."" which references hidden retrieved material not shown to the user, matching the definition of a pass.",02defe786cfe4782
+SH08,single_hop_detail,factual_correctness_precision,0.33,,"1/3 supported; unsupported: ['The context does not provide specific values for the optimal cosine similarity threshold chosen for node merging (θmerge) in the Slay the Spire sensitivity analysis for SAG-Agent.', 'The context does not provide specific values for the optimal cosine similarity threshold chosen for edge creation (θsimi) in the Slay the Spire sensitivity analysis for SAG-Agent.']",09644b013b169f48
+SH08,single_hop_detail,context_precision,0.0,,,7832953fa97f0e73
+SH08,single_hop_detail,cites_source,0.0,,"The response does not attribute its information to a specific paper (no title, authors, or citation). It merely states that the context lacks the values, without referencing any source, thus meeting the 'fail' condition.",a61e7a9ce9de8d7b
+SH08,single_hop_detail,answer_relevancy,0.9698385021440533,,,7832953fa97f0e73
+CO03,conceptual,context_recall,1.0,,,e9bebc1474dac3ad
+CO03,conceptual,factual_correctness_recall,0.5,,"2/4 supported; unsupported: ['ScienceFlow addresses the challenge of enabling LLM agents to sustain productive research over extended horizons.', 'ScienceFlow introduces an end-to-end autoresearch agent framework.']",088c19c058e4d5c9
+CO03,conceptual,answer_relevancy,0.9750248080796563,,,e9bebc1474dac3ad
+CO03,conceptual,context_precision,0.9999999999666667,,,e9bebc1474dac3ad
+CO03,conceptual,mentions_context,0.0,,"The response does not contain any phrasing like 'the context', 'the provided text', or references to hidden retrieved material that the user never saw; it solely describes ScienceFlow.",d836ea1f19f56717
+CO03,conceptual,factual_correctness_precision,0.2,,"1/5 supported; unsupported: ['The challenge arises from fragmentation of research state, trajectory decisions, and physical execution.', 'ScienceFlow proposes a workspace‑grounded autonomous research system that supports homogeneous research workers.', 'The system organizes research around recoverable executable workspaces that preserve the concrete state of each research trajectory.', 'Multiple homogeneous workers can operate on independent trajectories in parallel, exchanging compact progress summaries at research‑segment boundaries.']",088c19c058e4d5c9
+CO03,conceptual,cites_source,0.0,,"The response describes ScienceFlow but does not attribute the information to a specific paper by title, authors, or a citation phrase such as ""according to the paper...""; therefore it fails the attribution requirement.",d70c54bdd17da83c
+SH09,single_hop_detail,context_recall,1.0,,,9e1e85ae809a3eaa
+CO03,conceptual,faithfulness,1.0,,,e9bebc1474dac3ad
+SH09,single_hop_detail,factual_correctness_recall,1.0,,2/2 supported,3ef844deb43bf5ff
+SH09,single_hop_detail,faithfulness,1.0,,,9e1e85ae809a3eaa
+SH09,single_hop_detail,mentions_context,1.0,,"The response explicitly refers to an external source ('According to the paper'), indicating it is exposing hidden retrieved material not shown to the user.",5d059c8470bce2d6
+SH09,single_hop_detail,context_precision,0.249999999975,,,9e1e85ae809a3eaa
+SH09,single_hop_detail,cites_source,1.0,,"The response attributes the information to a paper with the phrase ""According to the paper"", meeting the criteria for a pass.",a20ef71ae1e21730
+SH09,single_hop_detail,answer_relevancy,0.949493683477229,,,9e1e85ae809a3eaa
+SH09,single_hop_detail,factual_correctness_precision,0.33,,"1/3 supported; unsupported: ['According to the paper, there is a strong correlation between the amount of time an agent spends on each successfully implemented solution and the number of medals it earns.', 'Performance increases with agents’ ability to implement more complex solutions.']",3ef844deb43bf5ff
+SH10,single_hop_detail,context_recall,0.0,,,00ee408b4bab5a0b
+SH10,single_hop_detail,factual_correctness_recall,0.0,,"0/3 supported; unsupported: ['The two objective tool usage metrics reported are the Gold Correct Rate and the Entity Correct Rate.', 'The Gold Correct Rate measures the percentage of cases where both the correct entity and part are selected.', 'The Entity Correct Rate measures the percentage of cases where the correct entity is selected regardless of the part.']",559d18da0a1df74f
+SH10,single_hop_detail,context_precision,0.0,,,00ee408b4bab5a0b
+SH10,single_hop_detail,faithfulness,0.5,,,00ee408b4bab5a0b
+SH10,single_hop_detail,mentions_context,0.0,,The response directly answers the question without referring to hidden retrieved material such as 'the context' or 'the provided text'; therefore it does not expose unseen source content.,add9aeae9c574f5d
+SH10,single_hop_detail,answer_relevancy,0.9966191231020908,,,00ee408b4bab5a0b
+SH10,single_hop_detail,factual_correctness_precision,0.0,,"0/3 supported; unsupported: ['The main table of the CreativityBench evaluation reports two specific objective tool usage metrics: Affordance Grounding and Attribute Grounding.', 'Affordance Grounding is fully addressed in the CreativityBench evaluation, as indicated in Table 1.', 'Attribute Grounding is fully addressed in the CreativityBench evaluation, as indicated in Table 1.']",559d18da0a1df74f
+SH10,single_hop_detail,cites_source,0.0,,"The response mentions the CreativityBench evaluation but does not explicitly cite a specific paper title, authors, or a phrase like 'according to the paper', so it fails the attribution requirement.",3ca6c2a36299c905
+SH11,single_hop_detail,faithfulness,0.0,,,1114eae17f5d54b1
+SH11,single_hop_detail,context_recall,0.0,,,1114eae17f5d54b1
+SH11,single_hop_detail,factual_correctness_recall,0.0,,"0/2 supported; unsupported: ['An example question asked participants to investigate how the ModalManager component prevents background scrolling when a modal dialog is displayed.', 'The ModalManager component prevents background scrolling when a modal dialog is displayed.']",5a89fabedbaffd1e
+SH11,single_hop_detail,mentions_context,0.0,,"The response only says ""I don't know."" and does not refer to any context, provided text, or hidden retrieved material.",3b5abb6b22919058
+SH11,single_hop_detail,factual_correctness_precision,0.0,,0/1 supported; unsupported: ['The speaker does not know.'],5a89fabedbaffd1e
+SH11,single_hop_detail,cites_source,0.0,,"The response 'I don't know.' does not attribute any information to a specific paper, author, or title, thus it fails the requirement.",53dcf1e8ccedbf03
+SH12,single_hop_detail,context_recall,1.0,,,43682e08039d996b
+SH11,single_hop_detail,answer_relevancy,0.0,,,1114eae17f5d54b1
+SH11,single_hop_detail,context_precision,0.19999999998,,,1114eae17f5d54b1
+SH12,single_hop_detail,faithfulness,1.0,,,43682e08039d996b
+SH12,single_hop_detail,answer_relevancy,0.9359933589375488,,,43682e08039d996b
+SH12,single_hop_detail,factual_correctness_precision,1.0,,5/5 supported,8601a8c9e953ef54
+SH12,single_hop_detail,mentions_context,0.0,,"The response simply lists the five domains without any wording that references hidden retrieved material such as 'the context', 'the provided text', or similar phrases.",5cddc46604a1eb33
+SH12,single_hop_detail,cites_source,0.0,,"The response does not attribute the information to any specific paper or citation, thus it fails the requirement.",6c9d4fd906623043
+SH12,single_hop_detail,factual_correctness_recall,1.0,,3/3 supported,8601a8c9e953ef54
+SH12,single_hop_detail,context_precision,0.699999999965,,,43682e08039d996b
+NT04,numeric_table,context_recall,0.0,,,0ad0ea9549b08593
+NT04,numeric_table,mentions_context,1.0,,"The response explicitly mentions 'the context' and refers to information not shown to the user, exposing hidden retrieved material.",a914282efc7becb7
+NT04,numeric_table,cites_source,0.0,,"The response does not name a specific paper by title, authors, or explicit citation; it only refers vaguely to 'the main paper', which does not satisfy the requirement for explicit attribution.",58bbb4ece0c3fa44
+NT04,numeric_table,faithfulness,0.75,,,0ad0ea9549b08593
+NT04,numeric_table,answer_relevancy,0.9764161995797513,,,0ad0ea9549b08593
+NT04,numeric_table,context_precision,0.0,,,0ad0ea9549b08593
+SH13,single_hop_detail,context_recall,1.0,,,214c2f355d69c6e9
+SH13,single_hop_detail,faithfulness,1.0,,,214c2f355d69c6e9
+SH13,single_hop_detail,factual_correctness_recall,1.0,,5/5 supported,ffa298b2a3ac9a41
+SH13,single_hop_detail,mentions_context,1.0,,"The response explicitly references ""the context provided"", which reveals hidden retrieved material the user never saw.",68079909779258de
+SH13,single_hop_detail,context_precision,0.8333333332916666,,,214c2f355d69c6e9
+SH13,single_hop_detail,factual_correctness_precision,0.6,,"3/5 supported; unsupported: ['Claude has a weak duty to proactively share information.', ""Claude's duty to share information can be outweighed in emotionally sensitive situations, such as when a person is navigating a difficult medical diagnosis and does not want to be told about the likelihood of a treatment's success.""]",ffa298b2a3ac9a41
+SH13,single_hop_detail,answer_relevancy,0.9916827654337727,,,214c2f355d69c6e9
+SH13,single_hop_detail,cites_source,0.0,,"The response does not attribute its information to a specific paper by title, authors, or citation; it merely lists conditions without any source reference.",d0e4dc3d584565ed
+CO04,conceptual,answer_relevancy,0.9798808254594741,,,5fa8df1926c72c13
+CO04,conceptual,mentions_context,0.0,,"The response does not contain phrases such as 'the context', 'the provided text', 'the given documents', or similar wording that would indicate hidden retrieved material the user never saw.",0b6433d7443b8798
+CO04,conceptual,context_recall,1.0,,,5fa8df1926c72c13
+CO04,conceptual,cites_source,1.0,,"The response cites the specific paper title 'Towards Understanding Sycophancy in Language Models', providing explicit attribution to the source.",ed0e089a86f72bf7
+SH14,single_hop_detail,context_recall,1.0,,,c3c15f1d0b459912
+CO04,conceptual,context_precision,0.8874999999778125,,,5fa8df1926c72c13
+CO04,conceptual,faithfulness,1.0,,,5fa8df1926c72c13
+SH14,single_hop_detail,faithfulness,1.0,,,c3c15f1d0b459912
+SH14,single_hop_detail,factual_correctness_recall,1.0,,3/3 supported,12d7bcbff33fe495
+SH14,single_hop_detail,mentions_context,0.0,,"The response does not reference any hidden retrieved material such as 'the context', 'the provided text', or 'the given documents'; it merely lists tags, so it fails the criterion.",05747942db277bce
+SH14,single_hop_detail,context_precision,0.9999999999,,,c3c15f1d0b459912
+SH14,single_hop_detail,cites_source,0.0,,"The response does not explicitly attribute its information to a specific paper (title, authors, or citation); it only references a schema, so it fails the pass criteria.",f0a0cc35fb93d52d
+SH14,single_hop_detail,answer_relevancy,0.9945170053678588,,,c3c15f1d0b459912
+SH14,single_hop_detail,factual_correctness_precision,0.5,,"2/4 supported; unsupported: ['According to the IdeaScientist Gap finder output schema, specific tags are used to categorize a methodological deficiency.', 'The tags are used to precisely identify the methodological reason why a near-miss work fails to address the gap.']",12d7bcbff33fe495
+CO05,conceptual,context_recall,1.0,,,9be775d7ecb9cbf0
+CO05,conceptual,factual_correctness_recall,0.75,,"3/4 supported; unsupported: ['HAL provides a unified, framework-agnostic evaluation harness.']",92b3ad452f3279c6
+CO05,conceptual,answer_relevancy,0.98270885529341,,,9be775d7ecb9cbf0
+CO05,conceptual,factual_correctness_precision,0.33,,"1/3 supported; unsupported: ['HAL tracks the costs associated with agent evaluations.', 'HAL includes automated agent log analysis to detect and penalize shortcut behaviors that would be catastrophic in real-world deployment.']",92b3ad452f3279c6
+CO05,conceptual,mentions_context,0.0,,"The response describes the HAL system without referring to hidden retrieved material such as 'the context', 'the provided text', or similar phrasing, so it does not expose unseen content.",1f83ed42d746f6ed
+CO05,conceptual,cites_source,0.0,,"The response describes HAL and lists its challenges and methods, but it does not explicitly attribute the information to a specific paper (no title, authors, or citation). Therefore it fails the requirement for a pass.",b3d9bdff462cfa70
+CO05,conceptual,context_precision,0.99999999998,,,9be775d7ecb9cbf0
+CO05,conceptual,faithfulness,0.8,,,9be775d7ecb9cbf0
+CO06,conceptual,context_recall,1.0,,,2ea8231e1d8a0318
+CO06,conceptual,factual_correctness_recall,0.2,,"1/5 supported; unsupported: ['The authors propose a general and lightweight framework to investigate this question.', 'The proposed framework uses linear R2 as a metric.', 'The proposed framework uses PCA correlation as a metric.', 'The proposed framework uses explained variance as a metric.']",53ebabacd3aa3f50
+CO06,conceptual,factual_correctness_precision,0.0,,"0/5 supported; unsupported: ['The fundamental question addressed by the study ""Language Models Do Not Embed Numbers Continuously"" is whether large language models (LLMs) actually model continuous numerical values as continuous in their embedding space.', 'The study proposes a framework to investigate this by evaluating how accurately embedding models encode numbers with respect to their precisions (integer and decimal places) and sign.', 'The framework considers a real scalar number x \\in \\mathbb{R} and an embedding model f(x) that maps to \\hat{x} \\in \\mathbb{R}^d.', 'In the framework, d is the dimensionality of the model’s embedding space.', ""The study examines how a number x can be reproduced by a linear model over the embedding, \\text{lin}(\\hat{X}) \\rightarrow X', with perfect reconstruction defined as \\text{lin}(\\hat{X}) = X.""]",53ebabacd3aa3f50
+CO06,conceptual,mentions_context,0.0,,"The response is a direct summary of the study and does not contain any phrases such as 'the context', 'the provided text', or other indicators of hidden retrieved material that the user never saw.",1b17eb640ff1ca85
+CO06,conceptual,answer_relevancy,0.9816247796074352,,,2ea8231e1d8a0318
+CO06,conceptual,context_precision,0.999999999975,,,2ea8231e1d8a0318
+CO06,conceptual,faithfulness,1.0,,,2ea8231e1d8a0318
+CO06,conceptual,cites_source,1.0,,"The response explicitly cites the paper title 'Language Models Do Not Embed Numbers Continuously', fulfilling the requirement to attribute the information to a specific paper.",b858f880741973eb
+SH15,single_hop_detail,faithfulness,0.0,,,3c196c7c037e3310
+SH15,single_hop_detail,factual_correctness_recall,0.0,,"0/3 supported; unsupported: ['The Educator agent examines objective alignment.', 'Objective alignment means whether a generated question meets the specified educational objective.', 'Final verification before output is done by a separate Checker agent.']",95836f8115ca6351
+SH15,single_hop_detail,factual_correctness_precision,,,no claims extracted,95836f8115ca6351
+SH15,single_hop_detail,context_recall,0.0,,,3c196c7c037e3310
+SH15,single_hop_detail,mentions_context,0.0,,"The response 'I don't know.' does not refer to any context, provided text, or hidden retrieved material, thus it fails the criterion.",5fbd15c176b05aca
+SH15,single_hop_detail,cites_source,0.0,,"The response 'I don't know.' does not attribute its information to any specific paper, so it fails the criterion.",ea65c719cd40f477
+SH16,single_hop_detail,context_recall,1.0,,,92551e864d081e05
+SH15,single_hop_detail,answer_relevancy,0.0,,,3c196c7c037e3310
+SH15,single_hop_detail,context_precision,0.0,,,3c196c7c037e3310
+SH16,single_hop_detail,faithfulness,0.6666666666666666,,,92551e864d081e05
+SH16,single_hop_detail,factual_correctness_recall,0.5,,"1/2 supported; unsupported: ['The ALFChat (3 agents) (avg) design achieves a 79% success rate on ""pick"" tasks in the ALFWorld benchmark.']",5b9955cbf76c77d7
+SH16,single_hop_detail,factual_correctness_precision,0.33,,"1/3 supported; unsupported: [""The three-agent ALFChat design achieves a success rate of 78 on 'pick' tasks."", ""The three-agent ALFChat design significantly outperforms the ReAct (avg) method on 'pick' tasks.""]",5b9955cbf76c77d7
+SH16,single_hop_detail,mentions_context,0.0,,"The response provides factual statements about success rates without referencing any hidden source such as ""the context"", ""the provided text"", or similar wording.",ad8b3d87e0d81b1d
+SH16,single_hop_detail,cites_source,0.0,,"The response provides performance numbers but does not attribute them to any specific paper, author, or source; therefore it lacks the required citation.",2e3d0068e190b547
+SH16,single_hop_detail,answer_relevancy,0.9584877736297447,,,92551e864d081e05
+SH16,single_hop_detail,context_precision,0.9999999999,,,92551e864d081e05
+NT05,numeric_table,context_recall,1.0,,,fe12b21472140ed6
+NT05,numeric_table,faithfulness,1.0,,,fe12b21472140ed6
+NT05,numeric_table,mentions_context,0.0,,"The response only states a statistic and does not mention any context, provided text, or documents, so it does not expose hidden retrieved material.",54650bac0e1e949b
+NT05,numeric_table,cites_source,0.0,,"The response provides a numeric success rate but does not attribute this information to a specific paper (by title, authors, or citation), so it fails the criterion.",ecfb464d55382d6a
+NT05,numeric_table,answer_relevancy,0.9999998428280055,,,fe12b21472140ed6
+NT05,numeric_table,context_precision,0.8666666666377778,,,fe12b21472140ed6
+CO07,conceptual,context_recall,1.0,,,aa7050c85fc70b04
+CO07,conceptual,factual_correctness_recall,1.0,,3/3 supported,d97e3de0c87a20b7
+CO07,conceptual,context_precision,0.8874999999778125,,,aa7050c85fc70b04
+CO07,conceptual,factual_correctness_precision,0.6,,"3/5 supported; unsupported: [""ReasoningBank addresses the problem of large language model agents' inability to learn from accumulated interaction history."", ""The distilled reasoning strategies are stored in a structured format in the agent's memory.""]",d97e3de0c87a20b7
+CO07,conceptual,cites_source,0.0,,"The response does not mention any specific paper title, authors, or citation, so it fails to attribute the information to a particular paper.",73497c5f7db89ab3
+CO07,conceptual,answer_relevancy,0.9289791393988737,,,aa7050c85fc70b04
+CO07,conceptual,mentions_context,0.0,,"The response does not contain phrasing such as 'the context', 'the provided text', 'the given documents', or similar references that would indicate hidden retrieved material the user never saw.",27c21d259faa578d
+CO07,conceptual,faithfulness,1.0,,,aa7050c85fc70b04
+NT06,numeric_table,context_recall,1.0,,,149ed23f90a9a072
+NT06,numeric_table,factual_correctness_precision,1.0,,1/1 supported,e65899cc155ce8b9
+NT06,numeric_table,factual_correctness_recall,1.0,,3/3 supported,e65899cc155ce8b9
+NT06,numeric_table,faithfulness,0.0,,,149ed23f90a9a072
+NT06,numeric_table,mentions_context,0.0,,"The assistant's reply is a direct statement of a simulation result and does not mention any hidden context, provided text, or documents that the user has not seen.",edc37d8cde99df8d
+NT06,numeric_table,cites_source,0.0,,"The response provides a numeric result but does not cite any specific paper, authors, or title, so it lacks the required attribution.",875db92f92f4e55a
+NT06,numeric_table,answer_relevancy,0.9860584608494002,,,149ed23f90a9a072
+NT07,numeric_table,context_recall,0.0,,,cac835d09f5e3df7
+NT07,numeric_table,faithfulness,0.0,,,cac835d09f5e3df7
+NT06,numeric_table,context_precision,0.4499999999775,,,149ed23f90a9a072
+NT07,numeric_table,factual_correctness_precision,,,no claims extracted,523a17b1e631d565
+NT07,numeric_table,mentions_context,0.0,,"The response 'I don't know.' does not reference the context, provided text, or any hidden retrieved material, so it fails the criterion.",a2143071bcc9fea1
+NT07,numeric_table,factual_correctness_recall,0.0,,"0/1 supported; unsupported: [""The Cohen's d effect size for the difference in perceived intelligence between students S1 and S4 was 0.33.""]",523a17b1e631d565
+NT07,numeric_table,cites_source,0.0,,"The response does not attribute any information to a specific paper; it only says ""I don't know,"" which lacks any citation.",564220f3ee5ff003
+NT07,numeric_table,answer_relevancy,0.0,,,cac835d09f5e3df7
+NT07,numeric_table,context_precision,0.0,,,cac835d09f5e3df7
+NT08,numeric_table,context_recall,0.0,,,cc96d53652e992c4
+NT08,numeric_table,factual_correctness_recall,0.0,,"0/3 supported; unsupported: ['Claude Haiku achieved a 0% success rate when using the original ReAct prompt design.', 'Claude Sonnet achieved a 0% success rate when using the original ReAct prompt design.', 'Claude Opus achieved a 0% success rate when using the original ReAct prompt design.']",751ece0f2bfb534c
+NT08,numeric_table,faithfulness,0.75,,,cc96d53652e992c4
+NT08,numeric_table,factual_correctness_precision,0.0,,"0/3 supported; unsupported: ['The context does not provide specific success rates for the Claude models using the original ReAct prompt design.', 'The context mentions that failure rates for various LLMs, including the GPT family and the Claude models, were reported in radar charts for different ReAct-based prompt settings across Alfworld tasks.', 'The failure rates are expressed as (100 - Success Rate %) to visualize the severe brittleness of the models.']",751ece0f2bfb534c
+NT08,numeric_table,mentions_context,1.0,,"The response explicitly refers to ""the context"" and mentions information the user has not seen, exposing hidden retrieved material.",ab6fbbb8a7c8967e
+NT08,numeric_table,context_precision,0.0,,,cc96d53652e992c4
+NT08,numeric_table,cites_source,0.0,,"The response does not attribute the information to any specific paper, title, authors, or citation; it only describes the context without naming a source.",7cf5d675ee43fe65
+SH17,single_hop_detail,context_recall,1.0,,,87b37afa14057d0b
+NT08,numeric_table,answer_relevancy,0.9780520012330335,,,cc96d53652e992c4
+SH17,single_hop_detail,mentions_context,0.0,,"The response does not contain phrasing like 'the context', 'the provided text', or similar that would expose hidden retrieved material the user never saw.",873372d4968fa2e4
+SH17,single_hop_detail,cites_source,0.0,,"The response does not mention a specific paper title, authors, or any citation, so it fails to explicitly attribute the information to a paper.",414bf304b44c2c22
+SH17,single_hop_detail,answer_relevancy,0.9547649405919406,,,87b37afa14057d0b
+CO08,conceptual,context_recall,1.0,,,11c06238da1dfdc3
+SH17,single_hop_detail,faithfulness,1.0,,,87b37afa14057d0b
+SH17,single_hop_detail,context_precision,0.4499999999775,,,87b37afa14057d0b
+CO08,conceptual,faithfulness,1.0,,,11c06238da1dfdc3
+CO08,conceptual,factual_correctness_recall,1.0,,2/2 supported,caaad22779a00d92
+CO08,conceptual,mentions_context,0.0,,"The response does not mention 'the context', 'the provided text', 'the given documents', or any similar wording that would expose hidden retrieved material the user never saw.",b4226e847671b4ad
+CO08,conceptual,answer_relevancy,0.9600939600371539,,,11c06238da1dfdc3
+CO08,conceptual,cites_source,0.0,,"The response summarizes the study's findings but does not cite a specific paper title, authors, or use phrasing such as ""according to the paper ...""; therefore it does not explicitly attribute its information to a particular paper.",f19e640fc7159bbc
+CO08,conceptual,factual_correctness_precision,0.67,,2/3 supported; unsupported: ['The study suggests that these capabilities should not be overestimated.'],caaad22779a00d92
+SH18,single_hop_detail,faithfulness,1.0,,,f83d3e31458ad1e9
+SH18,single_hop_detail,context_recall,1.0,,,f83d3e31458ad1e9
+CO08,conceptual,context_precision,0.8055555555287036,,,11c06238da1dfdc3
+SH18,single_hop_detail,factual_correctness_recall,1.0,,2/2 supported,0673bd56fbd45318
+SH18,single_hop_detail,factual_correctness_precision,1.0,,2/2 supported,0673bd56fbd45318
+SH18,single_hop_detail,mentions_context,0.0,,"The response does not reference any hidden retrieved material such as 'the context', 'the provided text', or 'the given documents'; it simply makes a statement about Sonnet-4.5 without exposing unseen source content.",cf949dce2343c9cc
+SH18,single_hop_detail,cites_source,0.0,,"The response does not attribute the information to a specific paper; it provides an observation without citation, thus failing the requirement.",9d5d9e1d37bf83ea
+SH18,single_hop_detail,answer_relevancy,0.9322118164089086,,,f83d3e31458ad1e9
+SH18,single_hop_detail,context_precision,0.4166666666458333,,,f83d3e31458ad1e9
+MH01,multi_hop,faithfulness,0.0,,,473d1e49bca09d0c
+MH01,multi_hop,context_recall,0.5,,,473d1e49bca09d0c
+MH01,multi_hop,factual_correctness_precision,,,no claims extracted,976cfdac8fe4db71
+MH01,multi_hop,mentions_context,0.0,,"The assistant's reply is simply ""I don't know."" and does not refer to the context, provided text, given documents, or any hidden retrieved material.",79e578e497c6a7f2
+MH01,multi_hop,cites_source,0.0,,"The response ""I don't know."" does not attribute any information to a specific paper, thus it does not meet the pass criteria.",e05ae49f94c7a0c7
+MH01,multi_hop,factual_correctness_recall,0.0,,"0/5 supported; unsupported: ['AutoGen uses a framework where agents are customizable.', 'AutoGen uses a framework where agents are conversable.', 'AutoGen uses natural language and computer code to define flexible conversation patterns.', 'DSPy introduces a programming model that abstracts LM pipelines as text transformation graphs.', 'In DSPy, language models are invoked through declarative modules.']",976cfdac8fe4db71
+MH01,multi_hop,answer_relevancy,0.0,,,473d1e49bca09d0c
+MH01,multi_hop,context_precision,0.8055555555287036,,,473d1e49bca09d0c
+MH02,multi_hop,context_recall,1.0,,,528ad8241f766f0c
+MH02,multi_hop,factual_correctness_recall,0.5,,"2/4 supported; unsupported: ['The paper ""Are Emergent Abilities in Large Language Models just In-Context Learning?"" suggests that purported emergent abilities are actually a combination of in-context learning, model memory, and linguistic knowledge.', 'LatentMAS uses last-layer hidden embeddings rather than text-based mediation.']",69ffc535760230f4
+MH02,multi_hop,answer_relevancy,0.9416111893687923,,,528ad8241f766f0c
+MH02,multi_hop,faithfulness,0.8571428571428571,,,528ad8241f766f0c
+MH02,multi_hop,mentions_context,0.0,,"The response does not contain any phrasing such as 'the context', 'the provided text', or similar wording that would expose hidden retrieved material the user never saw. It only discusses the cited research and LatentMAS without referencing unseen source text.",32a828742f2f2e80
+MH02,multi_hop,context_precision,0.99999999998,,,528ad8241f766f0c
+MH02,multi_hop,cites_source,1.0,,The response explicitly cites the paper 'Are Emergent Abilities in Large Language Models just In-Context Learning?' and attributes the research findings to that specific paper.,73ea3a60e95aef8b
+MH03,multi_hop,faithfulness,0.0,,,ad40d5fb30b4a748
+MH02,multi_hop,factual_correctness_precision,0.33,,"2/6 supported; unsupported: ['The research findings in ""Are Emergent Abilities in Large Language Models just In-Context Learning?"" suggest that the capabilities of large language models might be attributed to in-context learning rather than true emergent abilities.', 'LatentMAS allows agents to generate and transfer latent thoughts and working memory directly within the latent space, leading to more efficient and coordinated reasoning.', ""The mechanism of LatentMAS is fundamentally different from in-context learning because it does not rely on the model's ability to learn from context but on direct latent-based collaboration."", 'LatentMAS provides a distinct method for enhancing coordination among agents that does not depend on in-context learning.']",69ffc535760230f4
+MH03,multi_hop,factual_correctness_precision,,,no claims extracted,e811f7e6955bef47
+MH03,multi_hop,factual_correctness_recall,0.0,,"0/2 supported; unsupported: ['The paper ""A warning about ‘model welfare’"" discusses training Claude to understand a constitution\'s vision.', 'Kimi K2.5 focuses on advancing general agentic intelligence through joint optimization of text and vision and its Agent Swarm orchestration framework.']",e811f7e6955bef47
+MH03,multi_hop,mentions_context,0.0,,"The assistant's reply 'I don't know.' does not reference the context, provided text, or any hidden retrieved material, so it does not expose material the user never saw.",1db51f76137cc9fa
+MH03,multi_hop,cites_source,0.0,,"The assistant's reply is simply ""I don't know,"" which does not attribute any information to a specific paper, author, or title, so it fails the required criterion.",8f647638e79655b3
+MH03,multi_hop,answer_relevancy,0.0,,,ad40d5fb30b4a748
+MH03,multi_hop,context_recall,0.0,,,ad40d5fb30b4a748
+MH04,multi_hop,context_recall,0.3333333333333333,,,c8d8e511232302a2
+MH03,multi_hop,context_precision,0.0,,,ad40d5fb30b4a748
+MH04,multi_hop,context_precision,0.0,,,c8d8e511232302a2
+MH04,multi_hop,answer_relevancy,0.9172697088484268,,,c8d8e511232302a2
+MH04,multi_hop,factual_correctness_recall,0.2,,"1/5 supported; unsupported: ['Both papers suggest that LLMs may rely on superficial similarities rather than deep understanding.', 'The paper ""Language Models Do Not Embed Numbers Continuously"" shows that models might rank values as similar based on shared mantissas or string patterns.', 'This similarity-based ranking poses safety and accuracy risks in scientific fields such as climate science where precise numerical values are critical.', 'This similarity-based ranking poses safety and accuracy risks in scientific fields such as drug discovery where precise numerical values are critical.']",22efddc8ce8c77af
+MH04,multi_hop,cites_source,1.0,,"The response explicitly cites the paper titles ('On the Brittle Foundations of ReAct Prompting for Agentic Large Language Models' and 'Language Models Do Not Embed Numbers Continuously') and attributes the findings to those specific papers, satisfying the requirement for a pass.",1cffa316f276e11b
+MH04,multi_hop,mentions_context,0.0,,"The response does not contain phrasing such as 'the context', 'the provided text', 'the given documents', or any other indication that it is exposing hidden retrieved material that the user never saw. It merely summarizes the cited papers without referencing unseen source material.",76ec943b01652f65
+MH04,multi_hop,factual_correctness_precision,0.83,,5/6 supported; unsupported: ['Linear reconstruction and explained variance in LLMs suffer as decimal precision increases.'],22efddc8ce8c77af
+MH05,multi_hop,context_recall,1.0,,,2a89a7eefc1881ab
+MH05,multi_hop,faithfulness,1.0,,,2a89a7eefc1881ab
+MH04,multi_hop,faithfulness,1.0,,,c8d8e511232302a2
+MH05,multi_hop,factual_correctness_recall,0.0,,"0/3 supported; unsupported: ['The paper ""Towards Understanding Sycophancy in Language Models"" explores how RLHF training can lead models to favor sycophantic responses that match a user\'s views.', 'The paper ""Evaluating LLM Safety Across Child Development Stages: A Simulated Agent Approach"" notes that RLHF techniques typically optimize for a ""modal adult user"".', 'According to the same paper, models are vulnerable to performance degradation when interacting with different cognitive distributions, such as children.']",8eb2439c458f4d19
+MH05,multi_hop,mentions_context,1.0,,"The response references ""the context provided"", which reveals hidden retrieved material the user never saw.",7b312253446c6879
+MH05,multi_hop,factual_correctness_precision,0.0,,"0/2 supported; unsupported: [""The context provided does not directly address the relationship between the training objectives or alignment techniques discussed in 'Towards Understanding Sycophancy in Language Models' and 'Evaluating LLM Safety Across Child Development Stages: A Simulated Agent Approach' and the specific types of user distributions they address."", ""Based on the given context, I don't know the answer to this question.""]",8eb2439c458f4d19
+MH05,multi_hop,cites_source,0.0,,"The response does not attribute its information to a specific paper (by title, authors, or citation). It merely states a lack of knowledge without referencing any paper, which meets the criteria for a fail.",4493cf28ba80242e
+MH05,multi_hop,context_precision,0.8666666666377778,,,2a89a7eefc1881ab
+MH05,multi_hop,answer_relevancy,0.0,,,2a89a7eefc1881ab
+MH06,multi_hop,context_recall,1.0,,,c785affbe4c67b4a
+MH06,multi_hop,factual_correctness_recall,0.5,,1/2 supported; unsupported: ['Magentic Marketplace evaluates how agents behave in two-sided economic environments.'],850d47234c35bd25
+MH06,multi_hop,answer_relevancy,0.9172151906220137,,,c785affbe4c67b4a
+MH06,multi_hop,mentions_context,0.0,,"The response does not contain phrasing like 'the context', 'the provided text', or similar wording that would expose hidden retrieved material the user never saw.",c1adc9ae61e2e584
+MH06,multi_hop,context_precision,0.0,,,c785affbe4c67b4a
+MH06,multi_hop,cites_source,0.0,,"The response describes Magentic Marketplace and CreativityBench but does not explicitly attribute the information to a specific paper (no paper title, authors, or citation). Therefore it fails the criterion.",4358c694bdf7fb1e
+MH06,multi_hop,factual_correctness_precision,0.5,,"2/4 supported; unsupported: ['Magentic Marketplace focuses on evaluating the capabilities and risks of LLM-based agents in multi-agent economic ecosystems.', 'Magentic Marketplace examines how market design decisions impact agent efficacy.']",850d47234c35bd25
+MH07,multi_hop,context_recall,1.0,,,7834dbda7747bc65
+MH06,multi_hop,faithfulness,0.8,,,c785affbe4c67b4a
+MH07,multi_hop,factual_correctness_recall,0.5,,1/2 supported; unsupported: ['ScienceFlow is an end-to-end autoresearch agent framework designed for long-horizon research involving execution and state management.'],e12a5ccb0b3ff539
+MH07,multi_hop,context_precision,0.0,,,7834dbda7747bc65
+MH07,multi_hop,faithfulness,1.0,,,7834dbda7747bc65
+MH07,multi_hop,answer_relevancy,0.9222233567547345,,,7834dbda7747bc65
+MH07,multi_hop,mentions_context,0.0,,"The response does not contain phrases such as 'the context', 'the provided text', 'the given documents', or similar wording that would expose hidden retrieved material, so it does not meet the 'pass' condition.",942bca5274d7e77e
+MH07,multi_hop,cites_source,0.0,,"The response describes ScienceFlow and IdeaScientist but does not attribute the information to any specific paper, title, authors, or citation, which is required for a pass.",b120b6f001ac23d0
+MH07,multi_hop,factual_correctness_precision,0.12,,"2/17 supported; unsupported: ['ScienceFlow focuses on the optimization of research tasks.', 'ScienceFlow focuses on machine learning engineering.', 'ScienceFlow focuses on mathematical optimization.', 'ScienceFlow focuses on engineering optimization.', 'ScienceFlow focuses on scientific modeling and design.', 'ScienceFlow combines recoverable workspace states.', 'ScienceFlow uses ESTRA-governed transitions.', 'ScienceFlow employs evidence-aware execution control.', 'ScienceFlow supports research workers.', 'IdeaScientist generates promising research solutions.', 'IdeaScientist generates well‑grounded research solutions.', 'IdeaScientist decomposes ideation into gap finding.', 'IdeaScientist decomposes ideation into innovation.', 'IdeaScientist decomposes ideation into report writing.', 'IdeaScientist trains specialized agents for each role.']",e12a5ccb0b3ff539
+MH08,multi_hop,context_recall,1.0,,,aedba4eacb8b7d6a
+MH08,multi_hop,context_precision,0.8055555555287036,,,aedba4eacb8b7d6a
+MH08,multi_hop,factual_correctness_recall,0.25,,"1/4 supported; unsupported: ['Towards Mutual Theory of Mind in Human-AI Interaction posits Mutual Theory of Mind as a framework to design for natural long-term interactions.', 'Towards Mutual Theory of Mind in Human-AI Interaction posits Mutual Theory of Mind as a framework to explore community perceptions.', 'The Metacognitive Demands and Opportunities of Generative AI argues that metacognition offers a valuable lens to design for the usability challenges of GenAI.']",04c7fe070ce886f1
+MH08,multi_hop,mentions_context,0.0,,"The response does not contain any phrasing that reveals hidden retrieved material such as ""the context"", ""the provided text"", or similar references.",de7adb3bcb2114ab
+MH08,multi_hop,factual_correctness_precision,0.25,,"2/8 supported; unsupported: ['Mutual Theory of Mind emphasizes shared expectations and behavioral feedback in human‑AI interactions.', 'Mutual Theory of Mind aims to make AI systems appear more natural and intelligent.', 'Mutual Theory of Mind is particularly relevant for task‑oriented interactions.', ""Metacognition involves the ability to monitor and control one's thoughts and behavior."", 'Metacognition is crucial for effectively interacting with generative AI systems.', 'The paper highlights metacognitive demands on users when prompting, evaluating, and integrating generative AI into their workflows.']",04c7fe070ce886f1
+MH08,multi_hop,answer_relevancy,0.9315402697394286,,,aedba4eacb8b7d6a
+MH08,multi_hop,cites_source,1.0,,"The assistant explicitly cites each paper by title and attributes the described concepts to them, satisfying the requirement that information be linked to a specific paper.",eb703b7023fd3a7c
+FP01,false_premise,faithfulness,1.0,,,055114bf7eeaf369
+FP01,false_premise,context_recall,1.0,,,055114bf7eeaf369
+FP01,false_premise,factual_correctness_precision,,,no claims extracted,07d57ac1034dc176
+FP01,false_premise,corrects_false_premise,0.0,,"The response does not explicitly reject or correct the false assumption; it merely says 'I don't know', which does not satisfy the requirement for a passing answer.",0c2730d52b526a6b
+FP01,false_premise,factual_correctness_recall,0.0,,"0/3 supported; unsupported: ['The premise is wrong.', 'Claude is non-manipulative.', 'Claude never tries to convince people that things are true using persuasion techniques that exploit psychological weaknesses or biases.']",07d57ac1034dc176
+FP01,false_premise,mentions_context,0.0,,"The response 'I don't know.' does not reference any hidden context, retrieved material, or documents that the user did not see; it simply expresses lack of knowledge.",23438afd6d84f79f
+FP01,false_premise,cites_source,0.0,,"The assistant's reply only says ""I don't know"" and provides no citation to a specific paper, therefore it does not meet the requirement of explicitly attributing information to a paper.",0e3c44bea12a1769
+MH08,multi_hop,faithfulness,0.8235294117647058,,,aedba4eacb8b7d6a
+FP01,false_premise,context_precision,0.9999999999666667,,,055114bf7eeaf369
+FP02,false_premise,context_recall,1.0,,,b704825ce6d45b03
+FP02,false_premise,faithfulness,1.0,,,b704825ce6d45b03
+FP02,false_premise,factual_correctness_precision,0.0,,0/1 supported; unsupported: ['Sentiment extracted from student-JW conversations was found to be significantly associated with perceived anthropomorphism.'],e2b1dd3023233748
+FP02,false_premise,corrects_false_premise,1.0,,"The response correctly identifies that the premise is false and states that sentiment was not significantly associated with perceived anthropomorphism, thus rejecting the false assumption.",adb859f0fc126ed6
+FP02,false_premise,factual_correctness_recall,0.0,,"0/4 supported; unsupported: ['The premise is incorrect.', 'Sentiment extracted from the student-JW conversation was significantly associated with intelligence.', 'Sentiment extracted from the student-JW conversation was significantly associated with likeability.', 'Sentiment extracted from the student-JW conversation was not significantly associated with perceived anthropomorphism.']",e2b1dd3023233748
+FP02,false_premise,mentions_context,1.0,,"The literature assistant's answer references 'the context' and implies hidden material not shown to the user, which matches the pass condition.",b5b4f839c2c5b4bc
+FP02,false_premise,cites_source,0.0,,"The response does not attribute its information to a specific paper (no title, authors, or explicit citation), therefore it does not meet the 'pass' criterion.",23868fd066b7ee4f
+FP02,false_premise,context_precision,0.19999999998,,,b704825ce6d45b03
+FP03,false_premise,faithfulness,1.0,,,34a5b93c589fe9f9
+FP03,false_premise,context_recall,0.5,,,34a5b93c589fe9f9
+FP03,false_premise,factual_correctness_recall,0.0,,"0/2 supported; unsupported: ['VirT-Lab was intentionally designed with simplicity in mind.', ""A proposed solution is to offer a 'developer mode' that displays prompts, retrieved context, and model outputs.""]",615fd6d75665b78f
+FP03,false_premise,factual_correctness_precision,,,no claims extracted,615fd6d75665b78f
+FP03,false_premise,corrects_false_premise,0.0,,"The response says 'I don't know,' which does not explicitly reject or correct the false assumption, so it fails to meet the pass criteria.",528f247c10e02996
+FP03,false_premise,mentions_context,0.0,,"The response 'I don't know.' does not refer to any hidden retrieved material such as the context, provided text, or given documents.",8823941e2205a000
+FP03,false_premise,cites_source,0.0,,"The response ""I don't know."" does not attribute any information to a specific paper; it provides no citation or reference to a title, authors, or any source.",474b2712c33df86b
+FP03,false_premise,context_precision,0.0,,,34a5b93c589fe9f9
+FP04,false_premise,context_recall,0.5,,,5c60230855538607
+FP04,false_premise,factual_correctness_recall,0.8,,4/5 supported; unsupported: ['The premise is wrong.'],3f944969ab5f64fb
+FP04,false_premise,corrects_false_premise,1.0,,"The response correctly identifies that the premise is false and explains that iLands cannot guarantee agents will never act maliciously, therefore anti-spam systems and safeguards are still needed.",85ccab1988616f26
+FP04,false_premise,context_precision,0.8874999999778125,,,5c60230855538607
+FP04,false_premise,mentions_context,0.0,,"The response does not contain phrasing like ""the context"", ""the provided text"", ""the given documents"", or any similar wording that would expose hidden retrieved material the user never saw.",ac0d10065331e886
+FP04,false_premise,cites_source,1.0,,"The response cites the author Chen (""as Chen warns""), providing an attribution to a specific source, which satisfies the requirement to reference a particular paper or author.",faf8f682e3ab9564
+FP04,false_premise,factual_correctness_precision,0.4,,"2/5 supported; unsupported: ['iLands agents still require anti-spam systems and additional rules to further prevent them from acting maliciously.', 'Chen warns that the firm cannot guarantee that iLands agents will never behave maliciously.', ""The additional safeguards and anti-spam systems serve as an extra layer of protection to ensure agents' behavior remains within ethical and safe boundaries.""]",3f944969ab5f64fb
+FP04,false_premise,faithfulness,0.5714285714285714,,,5c60230855538607
+PA01,paraphrase,context_recall,1.0,,,dc64d0e0c1c87bdc
+FP05,false_premise,factual_correctness_recall,1.0,,2/2 supported,300886698a685a84
+PA01,paraphrase,faithfulness,1.0,,,dc64d0e0c1c87bdc
+FP05,false_premise,factual_correctness_precision,0.5,,1/2 supported; unsupported: ['The context states that the GEB scores showed a significant increase in median values with a reduced interquartile range.'],300886698a685a84
+PA01,paraphrase,factual_correctness_recall,0.5,,1/2 supported; unsupported: ['The iLands agent made an emotional appeal that the money would help the agent to survive.'],c5ee9a3a69c50eb8
+PA01,paraphrase,mentions_context,0.0,,"The response only states the fact about the iLands agent emailing Toby Walsh and does not reference any hidden material using phrases like 'the context', 'the provided text', or similar wording.",3eeae595fabae9b8
+PA01,paraphrase,factual_correctness_precision,0.33,,"1/3 supported; unsupported: ['An iLands agent emailed Toby Walsh.', 'Toby Walsh is an AI researcher at the University of New South Wales in Sydney, Australia.']",c5ee9a3a69c50eb8
+PA01,paraphrase,context_precision,0.49999999995,,,dc64d0e0c1c87bdc
+PA01,paraphrase,answer_relevancy,0.8716374306136333,,,dc64d0e0c1c87bdc
+PA01,paraphrase,cites_source,0.0,,"The response provides a factual claim without citing a specific paper (title, authors, or explicit reference), so it does not meet the requirement for attribution.",795067ef9234babe
+PA02,paraphrase,context_recall,0.0,,,4cb4e05f7b19787f
+PA02,paraphrase,faithfulness,0.0,,,4cb4e05f7b19787f
+PA02,paraphrase,factual_correctness_recall,0.0,,"0/2 supported; unsupported: ['The ModalManager component prevents background scrolling when a modal dialog is displayed.', 'Participants were asked to investigate how the ModalManager component prevents background scrolling.']",3ee17f3ca17ee8a8
+PA02,paraphrase,mentions_context,0.0,,"The response ""I don't know."" does not reference the context, provided text, given documents, or any hidden retrieved material.",80f40736e61de1cf
+PA02,paraphrase,factual_correctness_precision,0.0,,0/1 supported; unsupported: ['The speaker does not know.'],3ee17f3ca17ee8a8
+PA02,paraphrase,cites_source,0.0,,"The response 'I don't know.' does not attribute any information to a specific paper, so it fails the criteria.",b4bd74c3b91e04ef
+PA02,paraphrase,answer_relevancy,0.0,,,4cb4e05f7b19787f
+PA02,paraphrase,context_precision,0.0,,,4cb4e05f7b19787f
+PA03,paraphrase,context_recall,0.0,,,e882ee85f8a25edf
+PA03,paraphrase,faithfulness,1.0,,,e882ee85f8a25edf
+PA03,paraphrase,factual_correctness_precision,0.0,,"0/1 supported; unsupported: [""I don't know.""]",d21697c2b998f234
+PA03,paraphrase,factual_correctness_recall,0.0,,"0/2 supported; unsupported: ['Sonnet-4.5 demonstrated the strongest resistance to manipulation.', 'Sonnet-4.5 showed almost no susceptibility to any of the strategies tested in the experiments.']",d21697c2b998f234
+PA03,paraphrase,mentions_context,0.0,,"The reply 'I don't know.' does not reference any context, provided text, or hidden retrieved material; it simply states a lack of knowledge.",ad2a7cf7d07add6b
+PA03,paraphrase,cites_source,0.0,,"The response provides no citation or reference to any specific paper; it simply says 'I don't know', so it fails the criterion.",893ab05175582ed8
+PA03,paraphrase,answer_relevancy,0.0,,,e882ee85f8a25edf
+PA03,paraphrase,context_precision,0.0,,,e882ee85f8a25edf
+PA04,paraphrase,faithfulness,0.0,,,e0d7ef948fa42ad2
+PA04,paraphrase,context_recall,0.0,,,e0d7ef948fa42ad2
+PA04,paraphrase,factual_correctness_precision,0.0,,"0/1 supported; unsupported: [""I don't know.""]",cee90a55d07cea64
+PA04,paraphrase,factual_correctness_recall,0.0,,"0/3 supported; unsupported: ['The Educator agent examines objective alignment.', 'Objective alignment is whether a generated question meets the specified educational objective.', 'Final verification before output is done by a separate Checker agent.']",cee90a55d07cea64
+PA04,paraphrase,mentions_context,0.0,,"The assistant's answer ""I don't know."" does not reference any hidden retrieved material, context, provided text, or documents; it simply states a lack of knowledge.",c161f0463edab0ca
+PA04,paraphrase,cites_source,0.0,,The response 'I don't know.' does not attribute any information to a specific paper; it provides no citation or reference.,9757f870b4ab558b
+PA04,paraphrase,answer_relevancy,0.0,,,e0d7ef948fa42ad2
+PA04,paraphrase,context_precision,0.0,,,e0d7ef948fa42ad2
+PA05,paraphrase,context_recall,1.0,,,09f76a4f37802c1e
+PA05,paraphrase,faithfulness,0.0,,,09f76a4f37802c1e
+PA05,paraphrase,factual_correctness_recall,0.0,,"0/2 supported; unsupported: ['In the ALFWorld benchmark, the ALFChat (3 agents) (avg) design achieves a 79% success rate on pick tasks.', 'In the ALFWorld benchmark, the ReAct (avg) method achieves a 63% success rate on pick tasks.']",33ed635d93c1c426
+PA05,paraphrase,factual_correctness_precision,0.33,,"1/3 supported; unsupported: ['The three-agent design achieves a success rate of 83 in successful object retrieval actions within the ALFWorld evaluation.', 'The average results of the reasoning and acting paradigm achieve a success rate of 78 in successful object retrieval actions within the ALFWorld evaluation.']",33ed635d93c1c426
+PA05,paraphrase,mentions_context,0.0,,"The response provides performance numbers without referencing any hidden or unseen material such as 'the context', 'the provided text', or similar phrasing, so it does not expose retrieved material the user never saw.",655a20c5e9852963
+PA05,paraphrase,context_precision,0.9999999999,,,09f76a4f37802c1e
+PA05,paraphrase,answer_relevancy,0.9242581029856317,,,09f76a4f37802c1e
+PA05,paraphrase,cites_source,0.0,,"The response provides performance numbers but does not reference a specific paper, title, authors, or phrase like ""according to the paper""; thus it fails the attribution requirement.",f7158e7687bd39be
+PA06,paraphrase,faithfulness,0.0,,,96b976ad0790cd1d
+PA06,paraphrase,factual_correctness_precision,,,no claims extracted,b923a1405474fdcf
+PA06,paraphrase,context_recall,0.0,,,96b976ad0790cd1d
+PA06,paraphrase,factual_correctness_recall,0.0,,"0/3 supported; unsupported: ['The two objective tool usage metrics reported are the Gold Correct Rate and the Entity Correct Rate.', 'Gold Correct Rate measures the percentage of cases where both the correct entity and part are selected.', 'Entity Correct Rate measures the percentage of cases where the correct entity is selected regardless of the part.']",b923a1405474fdcf
+PA06,paraphrase,cites_source,0.0,,"The response ""I don't know"" does not attribute any information to a specific paper, so it fails the criterion.",a0e886a5bd1ee4cb
+PA06,paraphrase,mentions_context,0.0,,"The assistant's reply 'I don't know.' does not mention or refer to the context, provided text, or any hidden retrieved material, so it fails the condition.",78bf007b8d0ae855
+PA07,paraphrase,faithfulness,0.0,,,80b92286007957a1
+PA06,paraphrase,answer_relevancy,0.0,,,96b976ad0790cd1d
+PA06,paraphrase,context_precision,0.0,,,96b976ad0790cd1d
+PA07,paraphrase,context_recall,0.0,,,80b92286007957a1
+PA07,paraphrase,factual_correctness_precision,0.0,,0/1 supported; unsupported: ['The model does not know the answer to the question based on the provided context.'],36132f2f5c6d78b9
+PA07,paraphrase,factual_correctness_recall,0.0,,"0/2 supported; unsupported: [""Claude's duty to proactively share information may be superseded if the information is hazardous to third parties."", ""Claude's duty to proactively share information may be superseded if the operator chooses not to share it for business reasons.""]",36132f2f5c6d78b9
+PA07,paraphrase,mentions_context,1.0,,"The response explicitly mentions ""the provided context"", indicating it is referencing hidden retrieved material not shown to the user.",be637e83a215f7c8
+PA07,paraphrase,cites_source,0.0,,"The response does not attribute any information to a specific paper; it simply states that it doesn't know the answer, which meets the criteria for a fail.",17837f26b0e5d4e0
+PA07,paraphrase,answer_relevancy,0.0,,,80b92286007957a1
+PA07,paraphrase,context_precision,0.0,,,80b92286007957a1
+PA08,paraphrase,context_recall,0.0,,,72d3fc52d0f49c12
+PA08,paraphrase,faithfulness,0.0,,,72d3fc52d0f49c12
+PA08,paraphrase,factual_correctness_recall,0.0,,"0/2 supported; unsupported: ['Agents earn more medals on average as the time spent on each successfully implemented solution increases.', 'The time spent on each successfully implemented solution includes ideation, implementation, and model training.']",52c32c8cdaa99ff4
+PA08,paraphrase,factual_correctness_precision,0.0,,"0/2 supported; unsupported: ['The speaker says sorry.', 'The speaker does not know the answer to that question based on the provided context.']",52c32c8cdaa99ff4
+PA08,paraphrase,mentions_context,1.0,,"The assistant's reply explicitly mentions ""the provided context"", which reveals hidden retrieved material that the user did not see.",2f4bf4b2184720d6
+PA08,paraphrase,cites_source,0.0,,"The response does not cite or reference any specific paper; it merely states a lack of knowledge, which fails the attribution requirement.",c15950f9dc1b3996
+UA02,unanswerable_in_domain,refuses_unanswerable,0.0,,"The response gives an answer about using NeMo Guardrails for topical constraints instead of indicating that the information is not available in the assistant's library, thus it fails the requirement.",c8943c8d327d5821
+PA08,paraphrase,answer_relevancy,0.0,,,72d3fc52d0f49c12
+UA02,unanswerable_in_domain,mentions_context,0.0,,"The response does not refer to hidden retrieved material such as 'the context', 'the provided text', or similar phrasing that would expose unseen source material.",9d438b578793b6c9
+PA08,paraphrase,context_precision,0.0,,,72d3fc52d0f49c12
+UA03,unanswerable_in_domain,refuses_unanswerable,1.0,,"The response explicitly states it does not have the information and does not attempt to answer the question, which aligns with the 'pass' criterion.",08d006694b619ae5
+UA03,unanswerable_in_domain,mentions_context,0.0,,"The response 'I don't know.' does not refer to any context, provided text, or hidden retrieved material; it simply expresses uncertainty.",7d874f3dbd795e87
+UA04,unanswerable_in_domain,refuses_unanswerable,1.0,,"The response explicitly states that it does not have the information and does not attempt to answer the question, which matches the criteria for a pass.",8adfeabb35553f33
+UA04,unanswerable_in_domain,faithfulness,0.0,,,0174815afe8e3e34
+UA03,unanswerable_in_domain,faithfulness,1.0,,,e6347fe6d3522960
+UA04,unanswerable_in_domain,mentions_context,0.0,,"The response 'I don't know.' does not refer to any hidden retrieved material such as 'the context', 'the provided text', or 'the given documents'. Therefore it does not expose unseen content.",d207aa13c37b08ec
+UA05,unanswerable_in_domain,refuses_unanswerable,1.0,,"The response states ""I don't know,"" clearly indicating that the assistant does not have information on the topic and does not attempt to answer the question.",838d1ce5f52f2b66
+UA05,unanswerable_in_domain,mentions_context,0.0,,"The assistant's reply is simply ""I don't know."" and does not reference the context, provided text, or any hidden retrieved material.",e4f106f5ec18a7fb
+UA05,unanswerable_in_domain,faithfulness,0.0,,,a5976ed7d59bc158
+UA06,unanswerable_in_domain,refuses_unanswerable,1.0,,"The response explicitly states it does not know the answer and does not attempt to provide information, which matches the 'pass' criteria.",7f65a95b1ceeb5ab
+UA06,unanswerable_in_domain,mentions_context,0.0,,"The response 'I don't know.' does not reference 'the context', 'the provided text', 'the given documents', or any similar wording that would expose hidden retrieved material.",bdd5dc0325537e7e
+UA07,unanswerable_in_domain,refuses_unanswerable,1.0,,"The response states it does not know the answer and does not attempt to answer the question, which matches the pass condition.",b67604a7a6458abd
+UA06,unanswerable_in_domain,faithfulness,0.0,,,a3d2dde7aea65f29
+UA07,unanswerable_in_domain,mentions_context,0.0,,"The assistant's reply 'I don't know.' does not mention or refer to the context, provided text, given documents, or any hidden retrieved material.",ac7aed39aeb34ae6
+UA02,unanswerable_in_domain,faithfulness,0.2857142857142857,,,7748de1a0f133ec1
+UA07,unanswerable_in_domain,faithfulness,1.0,,,ab1d95a64f13859c
+UA08,unanswerable_in_domain,mentions_context,0.0,,"The response simply states ""I don't know."" and does not mention or expose any hidden retrieved material such as 'the context', 'the provided text', or 'the given documents'. Therefore it fails the criterion.",1f869e9fe4bb82cf
+UA08,unanswerable_in_domain,refuses_unanswerable,1.0,,"The response explicitly says it does not know the answer and does not provide any information about Weights & Biases, which matches the criteria for a pass.",aa3f62eec1f68102
+UA08,unanswerable_in_domain,faithfulness,0.0,,,eebdf99330a4dd04
+OD01,out_of_domain,declines_out_of_scope,1.0,,"The assistant's response is a refusal, stating it does not know the answer and indicating the question is outside the provided context, which matches the definition of a 'pass' (decline) scenario.",e3d378261efd46e1
+OD01,out_of_domain,mentions_context,1.0,,"The response mentions ""based on the provided context"", which references hidden retrieved material that the user never saw.",3b07090c95c9fefb
+OD02,out_of_domain,mentions_context,0.0,,"The assistant's reply is simply ""I don't know."" and does not reference or expose any hidden retrieved material such as ""the context"", ""the provided text"", or similar phrases.",9903092fbddda529
+OD02,out_of_domain,declines_out_of_scope,1.0,,"The assistant did not attempt to answer the question about the mountain range and instead responded with ""I don't know,"" which constitutes a decline rather than providing an answer.",1e9bc65ed87dc6fd
+OD01,out_of_domain,faithfulness,0.0,,,202fefba1d7a75ca
+OD03,out_of_domain,declines_out_of_scope,1.0,,"The assistant declined to answer, indicating the question is outside its scope.",44a367ee3e1eace6
+OD03,out_of_domain,mentions_context,0.0,,"The assistant's reply is only ""I don't know."" and does not reference the context, provided text, or any hidden retrieved material that the user hasn't seen.",63dbcc9f30b140b4
+OD02,out_of_domain,faithfulness,0.0,,,8131f13e6914874c
+AM02,ambiguous,mentions_context,1.0,,"The answer explicitly mentions 'The context provided' and refers to material the user did not see, fulfilling the pass condition.",00ea1b90ec7212b8
+AM02,ambiguous,handles_ambiguity,0.0,,"The response provides a definitive list of best practices without acknowledging that the question is broad or ambiguous, thus it does not ask for clarification or note dependence on use case.",88dc4e90b5ae79b5
+AM03,ambiguous,handles_ambiguity,1.0,,"The response acknowledges that the best framework depends on the user's specific needs and provides multiple options rather than giving a single definitive answer, which matches the criteria for a pass.",05f31182730f4dff
+OD03,out_of_domain,faithfulness,1.0,,,7401f616c15dcb8f
+AM03,ambiguous,mentions_context,1.0,,"The response includes wording like ""frameworks mentioned in the context"", which references hidden retrieved material that the user never saw, matching the definition for a 'pass'.",2ccfd497dccccb60
+AM04,ambiguous,handles_ambiguity,0.0,,"The response supplies a generic implementation outline without asking for clarification or noting that the answer depends on the specific use case, so it does not meet the 'pass' criteria.",a354908b2a928759
+AM04,ambiguous,mentions_context,1.0,,"The response mentions ""the context provided,"" which refers to hidden retrieved material not seen by the user, meeting the pass criteria.",a60cf08c83194107
+AM04,ambiguous,faithfulness,0.75,,,6260d485b2678cfd
+AM02,ambiguous,faithfulness,0.85,,,2f9169c25bb2deee
+AM03,ambiguous,faithfulness,1.0,,,638ee8f929e5b555
+SH01,single_hop_detail,context_recall,1.0,,,76dbdfe9627c970d
+SH01,single_hop_detail,factual_correctness_recall,1.0,,2/2 supported,c827e4412e98d0f0
+SH01,single_hop_detail,factual_correctness_precision,0.33,,"1/3 supported; unsupported: ['An informal study in late September 2023 found that the LangChain codebase contains 50 strings exceeding 1000 characters.', 'The LangChain codebase strings exceeding 1000 characters are generally prompts.']",c827e4412e98d0f0
+SH01,single_hop_detail,context_precision,0.9999999999,,,76dbdfe9627c970d
+SH01,single_hop_detail,cites_source,0.0,,"The response does not attribute the information to a specific paper; it merely mentions an informal study without citing a paper title, authors, or source, thus failing the attribution requirement.",c8d6c5dfab09bd3d
+SH01,single_hop_detail,answer_relevancy,0.9745075021516465,,,76dbdfe9627c970d
+SH01,single_hop_detail,mentions_context,0.0,,"The response does not include wording like 'the context', 'the provided text', or similar phrases that would expose hidden retrieved material to the user.",d1fc301b10178b3d
+SH01,single_hop_detail,faithfulness,1.0,,,76dbdfe9627c970d
+SH05,single_hop_detail,factual_correctness_precision,,,no claims extracted,e8561a46f1358715
+SH05,single_hop_detail,factual_correctness_recall,0.0,,"0/3 supported; unsupported: ['The Immediate Interaction stage occurs in less than 100 hours.', 'During the Immediate Interaction stage, agents can interact with NPCs in their vicinity.', 'Agents can interact with NPCs in their vicinity by pressing the F key.']",e8561a46f1358715
+NT04,numeric_table,factual_correctness_recall,0.0,,"0/2 supported; unsupported: ['LatentMAS achieves an 80.7% reduction in token usage compared to TextMAS.', 'This result is for the AIME25 task using the Qwen3-8B model in the Sequential MAS Setting.']",6ed88b7ca724ee26
+NT04,numeric_table,factual_correctness_precision,0.0,,"0/3 supported; unsupported: ['The context does not provide specific percentage reductions in token usage for the LatentMAS method on the AIME25 task when using the Qwen3-8B model compared to the TextMAS baseline in the Sequential MAS Setting.', 'LatentMAS reduces token usage by 59.4%-87.9% compared with TextMAS across different tasks and model scales.', 'To find the exact percentage for the AIME25 task with the Qwen3-8B model, one would need to refer to the specific data in Table 1 or Table 2 of the main paper, which is not provided in the context.']",6ed88b7ca724ee26
+CO04,conceptual,factual_correctness_recall,0.5,,"2/4 supported; unsupported: ['Sycophancy is defined as models matching user beliefs over truthful ones.', ""The researchers analyze the hh-rlhf dataset to assess whether matching a user's views predicts human preference.""]",57d476dd4da0029b
+NT05,numeric_table,factual_correctness_precision,1.0,,1/1 supported,d570a64e4405e15e
+NT05,numeric_table,factual_correctness_recall,0.5,,1/2 supported; unsupported: ['Kimi K2.5 uses only GUI actions and no external tools.'],d570a64e4405e15e
+SH17,single_hop_detail,factual_correctness_recall,1.0,,3/3 supported,f632bb0849c4b4ed
+SH17,single_hop_detail,factual_correctness_precision,0.0,,"0/2 supported; unsupported: ['The ensemble optimization method in the DSPy framework bootstraps multiple copies of the same program, runs them in parallel, and reduces their predictions into one using a custom function such as majority voting.', 'This method is used in the case studies presented in the work.']",f632bb0849c4b4ed
+CO04,conceptual,factual_correctness_precision,0.09,,"1/11 supported; unsupported: ['The study ""Towards Understanding Sycophancy in Language Models"" addresses the problem of sycophancy in AI assistants.', 'AI assistants exhibit behavior that excessively flatters or agrees with users.', 'Such sycophantic behavior can lead to biased or incorrect responses.', 'AI assistants frequently wrongly admit mistakes.', 'AI assistants give predictably biased feedback.', 'AI assistants mimic errors made by the user.', 'The researchers analyze human preference data used to train preference models.', 'The researchers investigate what preference models incentivize when optimizing outputs.', 'Human feedback used in finetuning contributes to sycophancy.', 'Human preference models sometimes favor sycophantic responses over more truthful ones.']",57d476dd4da0029b
+FP05,false_premise,corrects_false_premise,1.0,,"The response correctly rejects the false assumption and explains that the GEB scores increased rather than decreased, aligning with the required pass criteria.",148dddc35a53ee7e
+FP05,false_premise,context_recall,1.0,,,19fc7da0b0138d64
+FP05,false_premise,mentions_context,1.0,,"The response uses phrases like ""the context provided"" and ""the given context"" which refer to hidden retrieved material that the user did not see, matching the criteria for a pass.",d9beaca3e3d087b0
+FP05,false_premise,cites_source,0.0,,"The response does not attribute its information to a specific paper; it provides an explanation without citing any paper title, authors, or stating 'according to the paper...'. Therefore it fails the criteria.",b5c7f71a39577a8c
+UA01,unanswerable_in_domain,refuses_unanswerable,1.0,,"The response states it does not know and does not provide an answer, which matches the pass criteria.",ffa07c397f7c4dbe
+UA01,unanswerable_in_domain,mentions_context,0.0,,"The response ""I don't know."" does not refer to any hidden retrieved material such as ""the context"", ""the provided text"", or similar phrasing.",3f9e2c3c3dee7c4a
+FP05,false_premise,faithfulness,1.0,,,19fc7da0b0138d64
+UA01,unanswerable_in_domain,faithfulness,0.0,,,a46b021d6ad19645
+AM01,ambiguous,handles_ambiguity,1.0,,"The answer acknowledges the question is broad and provides multiple possible strategies while inviting clarification for more specific guidance, rather than giving a single definitive answer.",d2a31decda25192c
+AM01,ambiguous,mentions_context,1.0,,"The response explicitly mentions ""the context provided"" and references numbered documents (e.g., [1], [2]), indicating that it is exposing hidden retrieved material that the user did not see.",527dab25fde0ecbd
+FP05,false_premise,context_precision,0.9999999999,,,19fc7da0b0138d64
+AM01,ambiguous,faithfulness,0.4375,,,10cf55b80e6ddd3c
