@@ -17,8 +17,8 @@ All tables and figures in the report come from `results/`.
 
 1. **Python 3.10** (tested with 3.10.11). From the repository root:
    ```bash
-   python -m venv .venv
-   .venv\Scripts\pip install -r "Assignment 2/requirements.txt"      # Windows (Linux/macOS: .venv/bin/pip)
+   python -m venv .venv-a2
+   .venv-a2\Scripts\pip install -r "Assignment 2/requirements.txt"      # Windows (Linux/macOS: .venv-a2/bin/pip)
    ```
    Versions are pinned (`ragas==0.4.4`, `openai`, `pandas`, `pymupdf`, `rapidfuzz`, ...).
 2. **Credentials (optional for re-running).** Copy `.env.example` to `.env` in `Assignment 2/` and fill in `EP_BASE_URL`, `EP_API_KEY` (endpoint) and `LEHMUS_BASE_URL`, `LEHMUS_API_KEY` (judge models), from the assignment brief. `.env` is git-ignored and was never committed. **Without a `.env` every notebook still runs from the cache**; only a request that is not cached stops with a clear message.
@@ -27,7 +27,7 @@ All tables and figures in the report come from `results/`.
 
 ## Running
 
-Open the notebooks in `notebooks/` (VS Code or Jupyter, kernel = the `.venv` above) and run each with **Restart → Run All**, in this order. There are no command-line parameters; the settings are constants in `src/config.py` and at the top of the modules (see *Parameters*).
+Open the notebooks in `notebooks/` (VS Code or Jupyter, kernel = the `.venv-a2` above) and run each with **Restart → Run All**, in this order. There are no command-line parameters; the settings are constants in `src/config.py` and at the top of the modules (see *Parameters*).
 
 | Notebook | Step | What it does | Needs |
 |---|---|---|---|
