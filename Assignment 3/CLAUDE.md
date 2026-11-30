@@ -30,5 +30,8 @@ Each round saves `round_NNN.png`. The full Painter/Critic conversation is logged
 
 ## Layout (grows step by step)
 - `smoke_test.py`: Step 1 checks (text, tool call, vision through a callback). Outputs go to `runs/smoke/` (ignored).
-- Later: `main.py`, `canvas_tools.py`, `vision.py`, `agents.py`, `logging_utils.py`, `tests/`, `README.md`.
+- `canvas_tools.py`: the 6 Painter tools (canvas PNG path in session state `canvas_path`; op counter `ops_this_round`, MAX_OPS=15).
+- `vision.py`: viewing copy (3x nearest-neighbour, grid every 20 px, labelled margins). `python vision.py` renders a demo.
+- `tests/`: pytest, run from `Assignment 3/`: `..\.venv-a3\Scripts\python -m pytest -q`.
+- Later: `main.py`, `agents.py`, `logging_utils.py`, `README.md`.
 - `runs/<run>/`: round images + conversation log of real runs (deliverables, committed).
