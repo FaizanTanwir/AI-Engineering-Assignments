@@ -8,17 +8,34 @@ coordinates. The viewing copy is therefore:
 
 Both agents see this view, so they share one coordinate system: the Critic can say "move the sun to
 (160, 40)" and the Painter can act on it. The clean 200x200 canvas stays the artwork (round_NNN.png).
-The model-facing callbacks that inject this image are added in a later step.
+
+Image injection and context isolation (before_model_callbacks, bottom of this file):
+A tool result can only be text, so the image enters the request through a before_model_callback, which
+runs before EVERY model call. Both agents use include_contents="none", so ADK passes only the current
+turn: for the Painter, the turn opener (user message or the Critic's relayed reply) plus its own tool
+calls and results of this round; never earlier rounds. The callbacks then
+- Painter: append ONE image of the current canvas at the end (the canvas after its latest tool call),
+- Critic: replace the whole conversation with ONE image message, so it judges the pixels and cannot
+  read what the Painter claims it drew.
+Each callback logs a one-line summary of what the model receives (logger "painting.context").
 """
 
 from __future__ import annotations
 
 import io
+import logging
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from canvas_tools import SIZE, load_canvas
+from google.adk.agents.callback_context import CallbackContext
+from google.adk.models.llm_request import LlmRequest
+from google.genai import types
+
+from canvas_tools import CANVAS_KEY, SIZE, load_canvas
+
+log = logging.getLogger("painting.context")
+ROUND_KEY = "round"               # completed rounds; incremented after each Painter turn (agents.py)
 
 SCALE = 3
 GRID = 20
@@ -72,6 +89,60 @@ def to_png_bytes(img: Image.Image) -> bytes:
 def view_png_bytes(canvas: str | Path | Image.Image) -> bytes:
     """PNG bytes of the viewing copy, ready for types.Part.from_bytes(..., mime_type="image/png")."""
     return to_png_bytes(render_view(canvas))
+
+
+# ------------------------------------------------------------------ model-facing callbacks
+VIEW_LEGEND = (f"The image is the {SIZE}x{SIZE} canvas enlarged {SCALE}x. The grey grid lines every {GRID} px and "
+               "the numbers in the margin are canvas coordinates ((0,0) = top-left, x right, y down); "
+               "the grid and margin are NOT part of the drawing.")
+
+
+def image_message(text: str, png: bytes) -> types.Content:
+    return types.Content(role="user", parts=[types.Part(text=text),
+                                             types.Part.from_bytes(data=png, mime_type="image/png")])
+
+
+def summarize_request(llm_request: LlmRequest) -> str:
+    """One line describing what the model receives, e.g. 'user[text] model[call:draw_line] ... | images=1'."""
+    items, images = [], 0
+    for c in llm_request.contents:
+        kinds = []
+        for p in c.parts or []:
+            if p.inline_data:
+                images += 1
+                kinds.append("image")
+            elif p.function_call:
+                kinds.append(f"call:{p.function_call.name}")
+            elif p.function_response:
+                kinds.append(f"resp:{p.function_response.name}")
+            elif p.text is not None:
+                kinds.append("text")
+        items.append(f"{c.role}[{','.join(kinds)}]")
+    return f"{len(llm_request.contents)} contents: {' '.join(items)} | images={images}"
+
+
+def painter_sees_canvas(callback_context: CallbackContext, llm_request: LlmRequest) -> None:
+    """Painter, before every model call: append the current canvas as the last message."""
+    state = callback_context.state
+    rnd = state.get(ROUND_KEY, 0) + 1                      # the round in progress
+    llm_request.contents.append(image_message(
+        f"Round {rnd}. This is the CURRENT canvas, including everything you have drawn so far. {VIEW_LEGEND}",
+        view_png_bytes(state[CANVAS_KEY])))
+    log.info("painter round %d request: %s", rnd, summarize_request(llm_request))
+    return None                                            # None = send the modified request
+
+
+def critic_sees_canvas(callback_context: CallbackContext, llm_request: LlmRequest) -> None:
+    """Critic, before its model call: the image is its ONLY content (subject and previous critique are in
+    its instruction). Safe to replace everything: exit_loop sets skip_summarization, so the Critic makes
+    one model call per round and has no tool turns of its own to keep."""
+    state = callback_context.state
+    rnd = state.get(ROUND_KEY, 0)                          # the Painter has just finished this round
+    llm_request.contents = [image_message(
+        f"Round {rnd}. This is the drawing to evaluate, exactly as it is now. {VIEW_LEGEND}",
+        view_png_bytes(state[CANVAS_KEY]))]
+    log.info("critic round %d request: %s", rnd, summarize_request(llm_request))
+    return None
 
 
 if __name__ == "__main__":

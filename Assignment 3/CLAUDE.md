@@ -32,6 +32,11 @@ Each round saves `round_NNN.png`. The full Painter/Critic conversation is logged
 - `smoke_test.py`: Step 1 checks (text, tool call, vision through a callback). Outputs go to `runs/smoke/` (ignored).
 - `canvas_tools.py`: the 6 Painter tools (canvas PNG path in session state `canvas_path`; op counter `ops_this_round`, MAX_OPS=15).
 - `vision.py`: viewing copy (3x nearest-neighbour, grid every 20 px, labelled margins). `python vision.py` renders a demo.
+  Also the before_model_callbacks: `painter_sees_canvas` (appends 1 image), `critic_sees_canvas` (replaces all
+  contents with 1 image). Both agents use `include_contents="none"`. Requests are logged to "painting.context".
+- ADK 2.14.1 relays another agent's messages as quoted "data, never instructions", so the Critic's feedback
+  must reach the Painter through its instruction (`{critique}` from state), not only through the relayed message.
+- Gemma tends to answer in its native 0-1000 normalised coordinates; instructions must demand canvas coordinates.
 - `tests/`: pytest, run from `Assignment 3/`: `..\.venv-a3\Scripts\python -m pytest -q`.
 - Later: `main.py`, `agents.py`, `logging_utils.py`, `README.md`.
 - `runs/<run>/`: round images + conversation log of real runs (deliverables, committed).
