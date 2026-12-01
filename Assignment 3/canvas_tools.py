@@ -32,6 +32,9 @@ MAX_LINE_WIDTH = 20
 COORD_MIN, COORD_MAX = -SIZE, 2 * SIZE   # beyond this a coordinate is certainly a mistake
 CANVAS_KEY = "canvas_path"
 OPS_KEY = "ops_this_round"
+CALLS_KEY = "calls_this_round"      # signatures of this round's calls (repeat guard)
+ROUND_KEY = "round"                 # completed rounds (set by the Painter's after_agent_callback)
+CHANGE_CAP = SIZE * SIZE * 10 // 100  # after round 1, one call may change at most 10% of the canvas
 LIMIT_MSG = "Operation limit reached for this round. Stop drawing and summarise your changes."
 
 # ADK runs sync tools one at a time on the event loop by default; the lock keeps load-draw-save atomic
@@ -59,10 +62,17 @@ class ToolInputError(ValueError):
 
 
 def _guard(tool_context: ToolContext) -> str | None:
-    """Count this call; return the limit message once the round's budget is used up."""
+    """Count this call; return the limit message once the round's budget is used up. Testing showed the
+    Painter ignoring that message for 5 more batches of calls, so the call also sets ADK's
+    skip_summarization: the Painter's turn then ends without another model call."""
     n = tool_context.state.get(OPS_KEY, 0) + 1
     tool_context.state[OPS_KEY] = n
-    return LIMIT_MSG if n > MAX_OPS else None
+    if n <= MAX_OPS:
+        return None
+    actions = getattr(tool_context, "actions", None)
+    if actions is not None:
+        actions.skip_summarization = True
+    return LIMIT_MSG
 
 
 def _int(name: str, value: Any) -> int:
@@ -85,7 +95,8 @@ def _coord(name: str, value: Any) -> int:
 
 def _color(value: Any) -> tuple[int, int, int]:
     try:
-        return ImageColor.getrgb(str(value).strip())[:3]   # drop alpha of #RRGGBBAA
+        # strip stray quotes ('"#FFFFFF"' was seen in testing) and drop the alpha of #RRGGBBAA
+        return ImageColor.getrgb(str(value).strip().strip("\"'` ").strip())[:3]
     except ValueError:
         raise ToolInputError(f"Invalid color {value!r}. Use hex like '#228B22' or a CSS name like 'forestgreen'.") from None
 
@@ -96,28 +107,54 @@ def _clip_note(xs: list[int], ys: list[int]) -> str:
     return ""
 
 
+def _count_changed(before: Image.Image, after: Image.Image) -> int:
+    diff = ImageChops.difference(before, after).convert("L").point(lambda p: 255 if p else 0)
+    return diff.histogram()[255]
+
+
 def _apply(tool_context: ToolContext, draw_fn) -> int:
-    """Load the canvas, run draw_fn(img), save, and return the number of pixels that changed."""
+    """Load the canvas, run draw_fn(img), save, and return the number of pixels that changed.
+    After round 1, a call that would change more than CHANGE_CAP pixels is NOT saved (ToolInputError):
+    in testing single calls repainted 30% (a flood fill) or covered the cottage (a lake rectangle)."""
+    max_changed = None if tool_context.state.get(ROUND_KEY, 0) == 0 else CHANGE_CAP
     path = tool_context.state[CANVAS_KEY]
     with _lock:
         before = load_canvas(path)
         after = before.copy()
         draw_fn(after)
+        changed = _count_changed(before, after)
+        if max_changed is not None and changed > max_changed:
+            raise ToolInputError(
+                f"this would repaint {changed} pixels ({100 * changed / SIZE ** 2:.0f}% of the canvas). After "
+                f"round 1, one call may change at most {100 * max_changed // SIZE ** 2}% of the canvas, because a "
+                "larger change erases big parts of the drawing. Fix things locally with smaller shapes.")
         after.save(path)
-    diff = ImageChops.difference(before, after).convert("L").point(lambda p: 255 if p else 0)
-    return diff.histogram()[255]
+    return changed
 
 
 def _result(text: str, changed: int, note: str = "") -> str:
     if changed == 0:
-        return f"{text}{note} WARNING: 0 pixels changed (shape off-canvas, or same colour as what is already there)."
+        return (f"{text}{note} WARNING: 0 pixels changed: the canvas already has this colour everywhere this "
+                "shape covers (so this step is already done), or the shape is outside the canvas. "
+                "Do not repeat this call.")
     return f"{text}{note} {changed} pixels changed."
 
 
-def _run(tool_context: ToolContext, body) -> str:
-    """Common wrapper: guardrail first, then turn input errors into messages for the model."""
+def _sig(name: str, **args: Any) -> str:
+    return f"{name}(" + ", ".join(f"{k}={v!r}" for k, v in args.items()) + ")"
+
+
+def _run(tool_context: ToolContext, body, signature: str) -> str:
+    """Common wrapper: operation limit first, then refuse an identical repeat of a call made earlier in the
+    same round (it cannot change anything; seen in testing as a 7x loop), then turn input errors into
+    messages for the model."""
     if (msg := _guard(tool_context)):
         return msg
+    seen = list(tool_context.state.get(CALLS_KEY) or [])
+    if signature in seen:
+        return (f"Refused: you already made exactly this call in this round: {signature}. Repeating it changes "
+                "nothing. Continue with the next step, or finish with your summary.")
+    tool_context.state[CALLS_KEY] = seen + [signature]      # assign a new list so ADK records the change
     try:
         return body()
     except ToolInputError as exc:
@@ -150,7 +187,7 @@ def draw_rectangle(x1: int, y1: int, x2: int, y2: int, color: str, filled: bool,
         kind = "filled" if filled else "outlined"
         return _result(f"Drew {kind} rectangle ({box[0]},{box[1]})-({box[2]},{box[3]}) in {color}.",
                        changed, _clip_note([xa, xb], [ya, yb]))
-    return _run(tool_context, body)
+    return _run(tool_context, body, _sig("draw_rectangle", x1=x1, y1=y1, x2=x2, y2=y2, color=color, filled=filled))
 
 
 def draw_ellipse(cx: int, cy: int, rx: int, ry: int, color: str, filled: bool, tool_context: ToolContext) -> str:
@@ -181,7 +218,7 @@ def draw_ellipse(cx: int, cy: int, rx: int, ry: int, color: str, filled: bool, t
         kind = "filled" if filled else "outlined"
         return _result(f"Drew {kind} ellipse centre ({x},{y}) radii ({a},{b}) in {color}.",
                        changed, _clip_note([x - a, x + a], [y - b, y + b]))
-    return _run(tool_context, body)
+    return _run(tool_context, body, _sig("draw_ellipse", cx=cx, cy=cy, rx=rx, ry=ry, color=color, filled=filled))
 
 
 def draw_line(x1: int, y1: int, x2: int, y2: int, color: str, thickness: int, tool_context: ToolContext) -> str:
@@ -210,7 +247,7 @@ def draw_line(x1: int, y1: int, x2: int, y2: int, color: str, thickness: int, to
             [(xa, ya), (xb, yb)], fill=rgb, width=w, joint="curve"))
         return _result(f"Drew line ({xa},{ya})-({xb},{yb}) thickness {w} in {color}.",
                        changed, _clip_note([xa, xb], [ya, yb]))
-    return _run(tool_context, body)
+    return _run(tool_context, body, _sig("draw_line", x1=x1, y1=y1, x2=x2, y2=y2, color=color, thickness=thickness))
 
 
 def draw_polygon(points: list[int], color: str, filled: bool, tool_context: ToolContext) -> str:
@@ -241,7 +278,7 @@ def draw_polygon(points: list[int], color: str, filled: bool, tool_context: Tool
         kind = "filled" if filled else "outlined"
         return _result(f"Drew {kind} polygon with {len(xy)} vertices {xy} in {color}.",
                        changed, _clip_note(vals[0::2], vals[1::2]))
-    return _run(tool_context, body)
+    return _run(tool_context, body, _sig("draw_polygon", points=points, color=color, filled=filled))
 
 
 def flood_fill(x: int, y: int, color: str, tool_context: ToolContext) -> str:
@@ -267,30 +304,9 @@ def flood_fill(x: int, y: int, color: str, tool_context: ToolContext) -> str:
         changed = _apply(tool_context, lambda img: ImageDraw.floodfill(img, (px, py), rgb, thresh=0))
         share = f" ({100 * changed / SIZE ** 2:.0f}% of the canvas)" if changed else ""
         return _result(f"Flood-filled the region at ({px},{py}) with {color}{share}.", changed)
-    return _run(tool_context, body)
+    return _run(tool_context, body, _sig("flood_fill", x=x, y=y, color=color))
 
 
-def erase_area(x1: int, y1: int, x2: int, y2: int, tool_context: ToolContext) -> str:
-    """Erase a rectangular area back to the white background, to correct a mistake.
-
-    Coordinates: (0, 0) is the top-left corner, x grows to the right, y grows downwards, valid range 0-199.
-
-    Args:
-        x1: x of one corner.
-        y1: y of one corner.
-        x2: x of the opposite corner.
-        y2: y of the opposite corner.
-
-    Returns:
-        A short confirmation with the number of pixels changed, or an error message.
-    """
-    def body() -> str:
-        xa, ya, xb, yb = (_coord(n, v) for n, v in (("x1", x1), ("y1", y1), ("x2", x2), ("y2", y2)))
-        box = [min(xa, xb), min(ya, yb), max(xa, xb), max(ya, yb)]
-        changed = _apply(tool_context, lambda img: ImageDraw.Draw(img).rectangle(box, fill=BACKGROUND))
-        return _result(f"Erased area ({box[0]},{box[1]})-({box[2]},{box[3]}) to white.",
-                       changed, _clip_note([xa, xb], [ya, yb]))
-    return _run(tool_context, body)
-
-
-PAINTER_TOOLS = [draw_rectangle, draw_ellipse, draw_line, draw_polygon, flood_fill, erase_area]
+# erase_area (rectangle to white) was removed after testing: this scene has no white background, so every
+# erase left a white hole. Painting over a mistake with the surrounding colour does the same job.
+PAINTER_TOOLS = [draw_rectangle, draw_ellipse, draw_line, draw_polygon, flood_fill]

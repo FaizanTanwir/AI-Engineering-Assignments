@@ -7,4 +7,5 @@ Assignment 3/assignment-3.md
 Final Project/final-project.md
 RAG-Agentic-Frameworks-example-code/
 .venv*/
-Assignment 3/runs/smoke/
+Assignment 3/runs/*
+!Assignment 3/runs/final/

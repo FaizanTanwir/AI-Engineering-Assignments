@@ -87,12 +87,6 @@ def test_flood_fill_empty_canvas_fills_everything(ctx):
     assert "40000 pixels changed" in msg and "(100% of the canvas)" in msg
 
 
-def test_erase_area(ctx):
-    ct.draw_rectangle(0, 0, 199, 199, "navy", True, ctx)
-    ct.erase_area(50, 50, 59, 59, ctx)
-    assert px(ctx, 55, 55) == WHITE and px(ctx, 60, 60) == (0, 0, 128)
-
-
 # ------------------------------------------------------------------ clipping at the edges
 def test_circle_partly_outside_is_clipped_not_squashed(ctx):
     msg = ct.draw_ellipse(195, 195, 20, 20, "red", True, ctx)
@@ -219,6 +213,37 @@ def test_view_geometry_and_colours(ctx):
 def test_view_png_bytes_is_png(ctx):
     data = vision.view_png_bytes(ctx.state[ct.CANVAS_KEY])
     assert data[:8] == b"\x89PNG\r\n\x1a\n"
+
+
+# ------------------------------------------------------------------ repeat guard (seen as a 7x loop in testing)
+def test_identical_repeat_is_refused(ctx):
+    assert ct.draw_rectangle(110, 140, 140, 150, "#8B4513", True, ctx).startswith("Drew")
+    msg = ct.draw_rectangle(110, 140, 140, 150, "#8B4513", True, ctx)
+    assert msg.startswith("Refused: you already made exactly this call")
+    assert ct.draw_rectangle(110, 140, 141, 150, "#8B4513", True, ctx).startswith("Drew")   # different args: fine
+    assert ctx.state[ct.OPS_KEY] == 3                                                       # refusals still count
+
+
+def test_repeat_guard_resets_with_new_round(ctx):
+    ct.flood_fill(0, 0, "red", ctx)
+    ctx.state[ct.CALLS_KEY] = []          # what the Painter's before_agent_callback does
+    assert ct.flood_fill(0, 0, "red", ctx).startswith("Flood-filled")
+
+
+def test_quoted_colour_is_accepted(ctx):
+    # Gemma sent color='"#FFFFFF"' in testing
+    assert ct.draw_rectangle(0, 0, 9, 9, '"#FFFFFF"', True, ctx).startswith("Drew")
+    assert ct.draw_rectangle(0, 0, 9, 9, "'navy'", True, ctx).startswith("Drew") and px(ctx, 5, 5) == (0, 0, 128)
+
+
+# ------------------------------------------------------------------ flood fill cap after round 1
+def test_flood_fill_cap_after_round_one(ctx):
+    ctx.state[ct.ROUND_KEY] = 1                               # one round completed
+    before = canvas_bytes(ctx)
+    msg = ct.flood_fill(0, 0, "pink", ctx)                    # would repaint 100%
+    assert msg.startswith("Error:") and "at most 10%" in msg and canvas_bytes(ctx) == before
+    ct.draw_rectangle(10, 10, 30, 30, "black", False, ctx)
+    assert ct.flood_fill(20, 20, "gold", ctx).startswith("Flood-filled")   # small enclosed region is fine
 
 
 if __name__ == "__main__":

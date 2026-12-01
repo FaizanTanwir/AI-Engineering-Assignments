@@ -100,5 +100,87 @@ def test_summarize_request(cb_ctx):
         "4 contents: user[text] model[call:draw_ellipse] user[resp:draw_ellipse] user[text,image] | images=1")
 
 
+def test_live_view_is_mirrored_when_path_set(cb_ctx, tmp_path):
+    live = tmp_path / "live.png"
+    cb_ctx.state[vision.LIVE_KEY] = str(live)
+    vision.critic_sees_canvas(cb_ctx, LlmRequest(contents=[]))
+    assert live.read_bytes() == vision.view_png_bytes(cb_ctx.state[ct.CANVAS_KEY])
+
+
+def test_critic_gets_before_and_after_from_round_two(cb_ctx, tmp_path):
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    ct.new_canvas(run_dir / "round_001.png")                  # BEFORE = blank canvas of round 1
+    cb_ctx.state["run_dir"] = str(run_dir)
+    cb_ctx.state[vision.ROUND_KEY] = 2
+    req = LlmRequest(contents=[])
+    vision.critic_sees_canvas(cb_ctx, req)
+    assert len(req.contents) == 1 and len(images(req)) == 2
+    t = texts(req)
+    assert "IMAGE 1 = BEFORE" in t and "IMAGE 2 = NOW" in t
+    assert images(req)[0].inline_data.data == vision.view_png_bytes(run_dir / "round_001.png")
+    assert images(req)[1].inline_data.data == vision.view_png_bytes(cb_ctx.state[ct.CANVAS_KEY])
+
+
+
+def test_measured_change(tmp_path):
+    a = ct.new_canvas(tmp_path / "a.png")
+    b = ct.new_canvas(tmp_path / "b.png")
+    assert vision.measured_change(a, b).startswith("MEASURED CHANGE: 0 pixels changed")
+    ct.draw_rectangle(10, 20, 29, 39, "red", True, SimpleNamespace(state={ct.CANVAS_KEY: str(b)}))
+    assert vision.measured_change(a, b) == (
+        "MEASURED CHANGE: 400 pixels changed since BEFORE, all inside the area (10, 20)-(29, 39).")
+
+
+def test_critic_round_two_text_has_measured_change(cb_ctx, tmp_path):
+    run_dir = tmp_path / "run"
+    run_dir.mkdir()
+    ct.new_canvas(run_dir / "round_001.png")
+    cb_ctx.state.update({"run_dir": str(run_dir), vision.ROUND_KEY: 2})
+    req = LlmRequest(contents=[])
+    vision.critic_sees_canvas(cb_ctx, req)
+    assert "MEASURED CHANGE:" in texts(req) and "(142, 22)-(178, 58)" in texts(req)   # the gold circle
+
+
+
+def test_canvas_colours(tmp_path):
+    path = ct.new_canvas(tmp_path / "c.png")
+    ctx = SimpleNamespace(state={ct.CANVAS_KEY: str(path)})
+    ct.draw_rectangle(0, 0, 199, 89, "#FFB6C1", True, ctx)       # 45% sky
+    ct.draw_rectangle(0, 0, 0, 0, "#000000", True, ctx)          # 1 px: below the 0.5% threshold
+    line = vision.canvas_colours(path)
+    assert line.startswith("CANVAS COLOURS") and "#FFB6C1 45%" in line and "#FFFFFF 55%" in line
+    assert "#000000" not in line
+
+
+def test_both_agents_get_the_colours(cb_ctx):
+    req = LlmRequest(contents=painter_turn_contents())
+    vision.painter_sees_canvas(cb_ctx, req)
+    assert "CANVAS COLOURS" in texts(req) and "#FFD700" in texts(req)        # the gold circle
+    req = LlmRequest(contents=[])
+    vision.critic_sees_canvas(cb_ctx, req)
+    assert "CANVAS COLOURS" in texts(req)
+
+
+
+def test_scene_report_measures_regions(tmp_path):
+    path = ct.new_canvas(tmp_path / "c.png")
+    ctx = SimpleNamespace(state={ct.CANVAS_KEY: str(path)})
+    ct.draw_rectangle(0, 100, 199, 149, "#017371", True, ctx)            # lake
+    ct.draw_ellipse(100, 95, 15, 15, "#FFA500", True, ctx)                # sun crossing the lake line
+    report = vision.scene_report(path)
+    assert "#FFA500 (orange)" in report and "x 85-115, y 80-110" in report
+    assert "#017371 (teal)" in report
+
+
+def test_both_agents_get_the_object_report(cb_ctx):
+    req = LlmRequest(contents=painter_turn_contents())
+    vision.painter_sees_canvas(cb_ctx, req)
+    assert "OBJECTS ON THE CANVAS" in texts(req)
+    req = LlmRequest(contents=[])
+    vision.critic_sees_canvas(cb_ctx, req)
+    assert "OBJECTS ON THE CANVAS" in texts(req)
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-v", "-W", "ignore::pytest.PytestAssertRewriteWarning"]))

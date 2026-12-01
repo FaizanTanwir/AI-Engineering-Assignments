@@ -26,16 +26,15 @@ import io
 import logging
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 from google.adk.agents.callback_context import CallbackContext
 from google.adk.models.llm_request import LlmRequest
 from google.genai import types
 
-from canvas_tools import CANVAS_KEY, SIZE, load_canvas
+from canvas_tools import CANVAS_KEY, ROUND_KEY, SIZE, load_canvas
 
 log = logging.getLogger("painting.context")
-ROUND_KEY = "round"               # completed rounds; incremented after each Painter turn (agents.py)
 
 SCALE = 3
 GRID = 20
@@ -121,26 +120,136 @@ def summarize_request(llm_request: LlmRequest) -> str:
     return f"{len(llm_request.contents)} contents: {' '.join(items)} | images={images}"
 
 
+LIVE_KEY = "live_view_path"      # optional: where to mirror the view for watching a run live
+
+
+def _view_for(state) -> bytes:
+    """Render the view the model will receive; also mirror it to the live-view file if one is set."""
+    png = view_png_bytes(state[CANVAS_KEY])
+    if state.get(LIVE_KEY):
+        Path(state[LIVE_KEY]).write_bytes(png)
+    return png
+
+
 def painter_sees_canvas(callback_context: CallbackContext, llm_request: LlmRequest) -> None:
     """Painter, before every model call: append the current canvas as the last message."""
     state = callback_context.state
     rnd = state.get(ROUND_KEY, 0) + 1                      # the round in progress
     llm_request.contents.append(image_message(
-        f"Round {rnd}. This is the CURRENT canvas, including everything you have drawn so far. {VIEW_LEGEND}",
-        view_png_bytes(state[CANVAS_KEY])))
-    log.info("painter round %d request: %s", rnd, summarize_request(llm_request))
+        f"Round {rnd}. This is the CURRENT canvas, including everything you have drawn so far. {VIEW_LEGEND} "
+        f"{canvas_colours(state[CANVAS_KEY])}\n{scene_report(state[CANVAS_KEY])}",
+        _view_for(state)))
+    critique = (state.get("critique") or "").strip()
+    system = str(llm_request.config.system_instruction or "") if llm_request.config else ""
+    has_critique = "n/a (round 1)" if not critique else ("yes" if critique[:80] in system else "NO")
+    log.info("painter round %d request: %s | critique in instruction: %s", rnd, summarize_request(llm_request),
+             has_critique)
     return None                                            # None = send the modified request
 
 
+NAMED_COLOURS = {
+    "black": (0, 0, 0), "white": (255, 255, 255), "grey": (128, 128, 128), "dark grey": (60, 60, 60),
+    "red": (220, 20, 20), "maroon": (128, 0, 0), "orange": (255, 140, 0), "yellow": (255, 230, 0),
+    "pink": (255, 182, 193), "peach": (255, 180, 160), "brown": (139, 90, 43), "dark brown": (90, 60, 40),
+    "green": (34, 139, 34), "dark green": (11, 93, 30), "light green": (144, 238, 144), "teal": (1, 115, 113),
+    "aquamarine": (95, 201, 211), "blue": (30, 60, 220), "navy": (0, 0, 128), "sky blue": (135, 206, 235),
+    "purple": (128, 0, 128),
+}
+
+
+def colour_name(rgb: tuple[int, int, int]) -> str:
+    return min(NAMED_COLOURS, key=lambda n: sum((a - b) ** 2 for a, b in zip(rgb, NAMED_COLOURS[n])))
+
+
+def scene_report(canvas_path: str | Path, min_px: int = 30, limit: int = 25) -> str:
+    """Objects measured from the pixels: every connected region of one exact colour (4-neighbourhood) with its
+    colour, size and bounding box. Gemma recognises WHAT is in an image but misjudges exact colours, sizes,
+    thin objects and relations (in testing it called an #FFA500 sun yellow for three rounds and missed 5 px
+    trunks), so both agents get these measurements next to the image. They come from the canvas itself,
+    never from the Painter's words."""
+    img = load_canvas(canvas_path)
+    w, h = img.size
+    px = img.load()
+    seen = [[False] * w for _ in range(h)]
+    regions = []
+    for y0 in range(h):
+        for x0 in range(w):
+            if seen[y0][x0]:
+                continue
+            colour = px[x0, y0]
+            stack, n = [(x0, y0)], 0
+            seen[y0][x0] = True
+            x1 = x2 = x0
+            y1 = y2 = y0
+            while stack:
+                x, y = stack.pop()
+                n += 1
+                x1, x2, y1, y2 = min(x1, x), max(x2, x), min(y1, y), max(y2, y)
+                for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if 0 <= nx < w and 0 <= ny < h and not seen[ny][nx] and px[nx, ny] == colour:
+                        seen[ny][nx] = True
+                        stack.append((nx, ny))
+            if n >= min_px:
+                regions.append((n, colour, x1, x2, y1, y2))
+    regions.sort(reverse=True)
+    lines = [f"{i}. #{c[0]:02X}{c[1]:02X}{c[2]:02X} ({colour_name(c)}), {n} px, x {x1}-{x2}, y {y1}-{y2}"
+             for i, (n, c, x1, x2, y1, y2) in enumerate(regions[:limit], start=1)]
+    return ("OBJECTS ON THE CANVAS (measured from the pixels: each connected region of one colour with its size "
+            "and bounding box; trust these numbers over your visual estimate):\n" + "\n".join(lines))
+
+
+def canvas_colours(canvas_path: str | Path, min_share: float = 0.005, limit: int = 10) -> str:
+    """The exact colours on the canvas, largest area first. Vision models cannot read exact hex values from
+    pixels: in testing a guessed sky colour (#F8B7B7 instead of #FFB6C1) left visible patches."""
+    img = load_canvas(canvas_path)
+    total = SIZE * SIZE
+    counts = sorted(img.getcolors(total), reverse=True)
+    items = [f"#{r:02X}{g:02X}{b:02X} {100 * n / total:.0f}%" for n, (r, g, b) in counts if n / total >= min_share]
+    return "CANVAS COLOURS (exact hex, largest area first): " + ", ".join(items[:limit]) + "."
+
+
+def measured_change(before_path: str | Path, now_path: str | Path) -> str:
+    """A fact computed from the two images (not the Painter's claims): how many pixels changed and where.
+    Testing showed the Critic calling tiny, correctly-done steps 'ignored' because it could not see them."""
+    before, now = load_canvas(before_path), load_canvas(now_path)
+    mask = ImageChops.difference(before, now).convert("L").point(lambda p: 255 if p else 0)
+    n = mask.histogram()[255]
+    if n == 0:
+        return "MEASURED CHANGE: 0 pixels changed since BEFORE; the Painter's actions had no visible effect."
+    x1, y1, x2, y2 = mask.getbbox()
+    return (f"MEASURED CHANGE: {n} pixels changed since BEFORE, all inside the area ({x1}, {y1})-({x2 - 1}, "
+            f"{y2 - 1}).")
+
+
 def critic_sees_canvas(callback_context: CallbackContext, llm_request: LlmRequest) -> None:
-    """Critic, before its model call: the image is its ONLY content (subject and previous critique are in
-    its instruction). Safe to replace everything: exit_loop sets skip_summarization, so the Critic makes
-    one model call per round and has no tool turns of its own to keep."""
+    """Critic, before its model call: images are its ONLY content (subject and previous critique are in its
+    instruction), so it judges pixels, never the Painter's claims. From round 2 on it gets two images:
+    BEFORE (the saved image of the previous round) and NOW, so it can SEE what changed instead of guessing
+    whether its feedback was carried out (testing showed it repeating steps that had been done).
+    Normally the Critic makes one model call per round (exit_loop sets skip_summarization). The exception is
+    a refused exit_loop (agents.check_before_exit): then the Critic is called again and must see its own call
+    and the refusal, so its own function-call / function-response turns are kept after the images. Relayed
+    Painter messages are text, never function parts, so the Painter's words are still dropped."""
     state = callback_context.state
+    own_tool_turns = [c for c in llm_request.contents if any(
+        (p.function_call and p.function_call.name == "exit_loop")
+        or (p.function_response and p.function_response.name == "exit_loop") for p in c.parts or [])]
     rnd = state.get(ROUND_KEY, 0)                          # the Painter has just finished this round
-    llm_request.contents = [image_message(
-        f"Round {rnd}. This is the drawing to evaluate, exactly as it is now. {VIEW_LEGEND}",
-        view_png_bytes(state[CANVAS_KEY]))]
+    now = _view_for(state)
+    previous = Path(state["run_dir"]) / f"round_{rnd - 1:03d}.png" if state.get("run_dir") else None
+    if rnd > 1 and previous is not None and previous.exists():
+        parts = [types.Part(text=f"Round {rnd}. {measured_change(previous, state[CANVAS_KEY])}\n"
+                                 f"IMAGE 1 = BEFORE: the drawing at the end of round {rnd - 1}, for comparison only."),
+                 types.Part.from_bytes(data=view_png_bytes(previous), mime_type="image/png"),
+                 types.Part(text=f"IMAGE 2 = NOW: the drawing to evaluate, at the end of round {rnd}. {VIEW_LEGEND} "
+                                 f"{canvas_colours(state[CANVAS_KEY])}\n{scene_report(state[CANVAS_KEY])}"),
+                 types.Part.from_bytes(data=now, mime_type="image/png")]
+        llm_request.contents = [types.Content(role="user", parts=parts)]
+    else:
+        llm_request.contents = [image_message(
+            f"Round {rnd}. This is the drawing to evaluate, exactly as it is now. {VIEW_LEGEND} "
+            f"{canvas_colours(state[CANVAS_KEY])}\n{scene_report(state[CANVAS_KEY])}", now)]
+    llm_request.contents.extend(own_tool_turns)
     log.info("critic round %d request: %s", rnd, summarize_request(llm_request))
     return None
 
