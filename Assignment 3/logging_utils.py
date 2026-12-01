@@ -82,6 +82,19 @@ class ConversationLog:
         self.file.close()
         self.events.close()
         make_contact_sheet(self.run_dir)
+        make_progression_gif(self.run_dir)
+
+
+def make_progression_gif(run_dir: Path, size: int = 400, frame_ms: int = 900) -> Path:
+    """progression.gif: round_000 ... round_NNN as an animation (the last frame is held longer)."""
+    frames = []
+    for path in sorted(run_dir.glob("round_*.png")):
+        with Image.open(path) as im:
+            frames.append(im.convert("RGB").resize((size, size), Image.Resampling.NEAREST))
+    durations = [frame_ms] * (len(frames) - 1) + [frame_ms * 3]
+    out = run_dir / "progression.gif"
+    frames[0].save(out, save_all=True, append_images=frames[1:], duration=durations, loop=0)
+    return out
 
 
 def make_contact_sheet(run_dir: Path, tile: int = 200, per_row: int = 6, gap: int = 6) -> Path:
