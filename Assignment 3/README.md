@@ -1,5 +1,9 @@
 # Assignment 3: Painter/Critic agents with Google ADK
 
+* Student name: Muhammad Faizan Tanveer 
+* Student ID: 2509524
+* GitHub Link (Code, Output, Logs, Markdowns): https://github.com/FaizanTanwir/AI-Engineering-Assignments/tree/main/Assignment%203
+
 Two Google ADK agents draw a picture together on a 200×200 canvas. The **Painter** draws with drawing tools; the **Critic** looks at the rendered image, checks it against the subject and gives structured feedback, or stops the process. One round is Painter, then Critic. ADK's `LoopAgent` runs the rounds (at most 30), and the Critic ends the loop by calling ADK's built-in `exit_loop` tool. Both agents use Gemma4 26B on Lehmus through ADK's LiteLLM integration.
 
 ![Final run, round by round](runs/final/progression.gif)
