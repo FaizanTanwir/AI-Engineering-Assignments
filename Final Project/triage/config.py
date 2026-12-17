@@ -73,6 +73,9 @@ def default_options() -> dict:
     temperature = env("LLM_TEMPERATURE")
     if temperature is not None:
         options["temperature"] = float(temperature)
+    # Cap every model call: a model stuck in a loop (seen with Gemma4 31B emitting
+    # whitespace) then stops instead of running until the timeout.
+    options["max_tokens"] = MAX_OUTPUT_TOKENS
     if api_style() == "responses":
         options["store"] = False
     return options
@@ -84,3 +87,5 @@ def today() -> str:
 
 
 MAX_PROPOSAL_CHARS = int(env("MAX_PROPOSAL_CHARS", "6000"))
+MAX_OUTPUT_TOKENS = int(env("MAX_OUTPUT_TOKENS", "4000"))   # per model call
+CALL_TIMEOUT_S = float(env("CALL_TIMEOUT_S", "120"))         # per agent run, tool calls included
