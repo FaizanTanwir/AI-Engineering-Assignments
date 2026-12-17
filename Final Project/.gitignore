@@ -1,0 +1,7 @@
+.env
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+runs/
+# Course material placed here temporarily: not ours to publish
+AI Engineering 2026 - Lecture 4*.pdf
