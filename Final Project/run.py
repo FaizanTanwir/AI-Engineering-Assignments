@@ -3,6 +3,7 @@
     python run.py data/proposals/01_customer_email_triage.md          # one proposal, you sign off
     python run.py "data/proposals/*.md" --no-input                    # batch, sign-off deferred
     python run.py --text "Our support team ..."                       # proposal as text
+    python run.py "data/proposals/*.md" --no-input --fake             # offline: no model, no VPN
 """
 from __future__ import annotations
 
@@ -69,8 +70,14 @@ async def main() -> int:
     parser.add_argument("--reviewer", default="human-reviewer", help="name recorded with the sign-off")
     parser.add_argument("--out", default=None, help="folder for memos and run records (default: runs/)")
     parser.add_argument("-v", "--verbose", action="store_true", help="show workflow progress (supersteps)")
+    parser.add_argument("--fake", action="store_true",
+                        help="use the offline fake model (tests/fake_llm.py): checks the plumbing, judges nothing")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING, format="%(message)s")
+    if args.fake:                                # set before any client is built; env wins over .env
+        from tests import fake_llm
+        fake_llm.activate(fake_llm.start())
+        print("OFFLINE FAKE MODEL: the answers are placeholders, only routes, tools and rules are real.")
 
     files = [f for pattern in args.files for f in sorted(glob.glob(pattern)) or [pattern]]  # Windows shells do not expand *
     jobs = [("--text", args.text)] if args.text else [(f, Path(f).read_text(encoding="utf-8")) for f in files]
