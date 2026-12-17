@@ -59,8 +59,12 @@ def render_markdown(result: TriageResult, source: str) -> str:
 
 def save_run(result: TriageResult, source: str, out_dir: str | Path | None = None) -> Path:
     slug = re.sub(r"[^a-z0-9]+", "-", Path(source).stem.lower()).strip("-")[:40] or "proposal"
-    folder = Path(out_dir or RUNS_DIR) / f"{datetime.now():%Y%m%d-%H%M%S}_{slug}"
-    folder.mkdir(parents=True, exist_ok=True)
+    base = Path(out_dir or RUNS_DIR) / f"{datetime.now():%Y%m%d-%H%M%S}_{slug}"
+    folder, n = base, 1
+    while folder.exists():                 # repeated runs within one second keep separate folders
+        n += 1
+        folder = base.with_name(f"{base.name}-{n}")
+    folder.mkdir(parents=True)
     (folder / "record.json").write_text(result.model_dump_json(indent=2), encoding="utf-8")
     (folder / "memo.md").write_text(render_markdown(result, source), encoding="utf-8")
     return folder
