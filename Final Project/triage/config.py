@@ -59,7 +59,12 @@ def make_client(role: str):
         from agent_framework.openai import OpenAIChatClient as Client  # /v1/responses
     else:
         from agent_framework.openai import OpenAIChatCompletionClient as Client  # /v1/chat/completions
-    return Client(model=model_for(role), base_url=base_url, api_key=api_key or "none")
+    client = Client(model=model_for(role), base_url=base_url, api_key=api_key or "none")
+    # Bound the tool loop (OWASP LLM10, unbounded consumption). MAF allows 40 model
+    # round trips per request by default; a reviewer needs 2-4.
+    client.function_invocation_configuration["max_iterations"] = MAX_TOOL_ROUNDS
+    client.function_invocation_configuration["max_function_calls"] = MAX_TOOL_CALLS
+    return client
 
 
 def default_options() -> dict:
@@ -89,3 +94,5 @@ def today() -> str:
 MAX_PROPOSAL_CHARS = int(env("MAX_PROPOSAL_CHARS", "6000"))
 MAX_OUTPUT_TOKENS = int(env("MAX_OUTPUT_TOKENS", "4000"))   # per model call
 CALL_TIMEOUT_S = float(env("CALL_TIMEOUT_S", "120"))         # per agent run, tool calls included
+MAX_TOOL_ROUNDS = 6   # model round trips per agent run when tools are used
+MAX_TOOL_CALLS = 8    # tool executions per agent run
