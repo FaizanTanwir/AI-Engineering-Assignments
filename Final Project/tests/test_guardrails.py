@@ -57,3 +57,14 @@ def test_grounding_checks_citations_and_tool_use():
     assert any("unknown sources" in w for w in bad) and any("not grounded" in w for w in bad)
     assert grounding_warnings("value", {"annual_value_eur": 1000.0}, []) == [
         "numbers reported without calling estimate_value"]
+
+
+def test_value_from_assumed_inputs_is_flagged():
+    from triage.models import UseCaseBrief
+    brief = UseCaseBrief(title="t", problem="p", proposed_ai_role="r", users="u", monthly_cases=3000,
+                         minutes_saved_per_case=None, hourly_cost_eur=42, implementation_cost_eur=25000,
+                         monthly_running_cost_eur=400, data_sources=[], human_oversight="h",
+                         personal_data="yes", assumptions=[], open_questions=[], completeness="sufficient")
+    flagged = grounding_warnings("value", {"annual_value_eur": 52920.0}, ["estimate_value"], brief)
+    assert any("assumed inputs" in w for w in flagged)
+    assert grounding_warnings("value", {"annual_value_eur": None}, [], brief) == []

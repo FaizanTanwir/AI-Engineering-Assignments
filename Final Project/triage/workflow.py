@@ -58,7 +58,8 @@ def _unknown_sources(sources: list[str]) -> list[str]:
     return unknown
 
 
-def grounding_warnings(key: str, payload: dict, tool_calls: list[str]) -> list[str]:
+def grounding_warnings(key: str, payload: dict, tool_calls: list[str],
+                       brief: UseCaseBrief | None = None) -> list[str]:
     """Checks in code that the reviewers used their tools and cite real files (OWASP LLM09)."""
     warnings = []
     searches = tool_calls.count("search_guidance")
@@ -71,7 +72,24 @@ def grounding_warnings(key: str, payload: dict, tool_calls: list[str]) -> list[s
             warnings.append("only one search_guidance call; the instructions ask for two")
     if key == "value" and payload.get("annual_value_eur") is not None and "estimate_value" not in tool_calls:
         warnings.append("numbers reported without calling estimate_value")
+    # A tool call proves the arithmetic, not the inputs: a value without the brief's volume
+    # and saving means the reviewer assumed them (seen in the first live run).
+    if (key == "value" and brief is not None and payload.get("annual_value_eur") is not None
+            and (brief.monthly_cases is None or brief.minutes_saved_per_case is None)):
+        warnings.append("value reported from assumed inputs: the brief lacks monthly_cases or "
+                        "minutes_saved_per_case")
     return warnings
+
+
+def review_verdicts(by_name: dict[str, dict]) -> dict[str, str]:
+    """One line per reviewer for the human sign-off."""
+    def line(review: dict, *keys: str) -> str:
+        if "error" in review:
+            return "review failed"
+        return ", ".join(f"{k}={review.get(k)}" for k in keys)
+    return {"value": line(by_name.get("value", {}), "verdict", "annual_value_eur", "payback_months"),
+            "feasibility": line(by_name.get("feasibility", {}), "verdict", "agent_needed"),
+            "responsible_ai": line(by_name.get("responsible_ai", {}), "risk_tier", "dpia_likely")}
 
 
 class HumanSignOff(Executor):
@@ -156,7 +174,7 @@ def build_workflow():
             try:
                 result, meta = await run_structured(agent(key), prompt, spec.output, model_name(key))
                 payload = result.model_dump()
-                meta.warnings += grounding_warnings(key, payload, meta.tool_calls)
+                meta.warnings += grounding_warnings(key, payload, meta.tool_calls, ready.brief)
             except Exception as error:         # one failed reviewer must not sink the board
                 payload = {"error": str(error)[:300]}
                 meta = _failed_meta(error, spec.name, model_name(key), "review failed")
@@ -194,7 +212,8 @@ def build_workflow():
                               brief=brief, reviews=by_name, memo=memo,
                               calls=[CallMeta(**c) for c in _calls(ctx)])
         ctx.set_state("result", result.model_dump())
-        await ctx.send_message(SignOffRequest(title=brief.title, memo=memo))
+        await ctx.send_message(SignOffRequest(title=brief.title, brief=brief,
+                                              review_verdicts=review_verdicts(by_name), memo=memo))
 
     sign_off = HumanSignOff(id="human_sign_off")
 

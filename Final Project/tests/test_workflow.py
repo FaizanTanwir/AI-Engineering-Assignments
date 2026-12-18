@@ -58,3 +58,14 @@ def test_failed_reviewer_and_chair_do_not_sink_the_board():
     chair = next(c for c in result.calls if c.agent == "triage_chair")
     assert any("fallback memo" in w for w in chair.warnings)
     assert "no recommendation" in result.memo.rationale
+
+
+def test_interactive_sign_off_shows_the_idea_first(monkeypatch, capsys):
+    answers = iter(["o", "do_not_proceed", "test override"])
+    monkeypatch.setattr("builtins.input", lambda prompt="": next(answers))
+    result = asyncio.run(triage(GOOD, interactive=True, reviewer="tester", source="sample.md"))
+    shown = capsys.readouterr().out
+    assert shown.index("Proposal for sign-off") < shown.index("Board recommendation")   # idea before verdict
+    assert "source: sample.md" in shown and "Problem:" in shown and "responsible_ai" in shown
+    assert result.sign_off.decision == "override" and result.sign_off.final_recommendation == "do_not_proceed"
+    assert result.sign_off.reviewer_name == "tester" and result.sign_off.comment == "test override"

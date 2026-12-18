@@ -29,6 +29,8 @@ class UseCaseBrief(Strict):
     monthly_cases: int | None = Field(description="Cases per month, only if the proposal states it")
     minutes_saved_per_case: float | None = Field(description="Only if the proposal states it")
     hourly_cost_eur: float | None = Field(description="Loaded hourly cost, only if stated")
+    implementation_cost_eur: float | None = Field(description="One-off build cost in EUR, only if stated")
+    monthly_running_cost_eur: float | None = Field(description="Running cost per month in EUR, only if stated")
     data_sources: list[str]
     human_oversight: str = Field(description="What a person still checks or decides")
     personal_data: Literal["yes", "no", "unclear"]
@@ -109,8 +111,11 @@ class ReviewDone(BaseModel):
 
 
 class SignOffRequest(BaseModel):
-    """Sent to the human through request_info."""
+    """Sent to the human through request_info: the idea, the reviews' verdicts and the memo,
+    so the person judges the proposal and not only the board's conclusion."""
     title: str
+    brief: UseCaseBrief
+    review_verdicts: dict[str, str] = {}
     memo: TriageMemo
 
 

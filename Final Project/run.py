@@ -27,12 +27,38 @@ def _ask(prompt: str) -> str:
         return ""
 
 
-def ask_human(request: SignOffRequest, reviewer: str) -> SignOffDecision:
+def _figure(value, unit: str) -> str:
+    return "not stated" if value is None else f"{value:,.0f} {unit}"
+
+
+def show_proposal(request: SignOffRequest, source: str) -> None:
+    """What the person must see before deciding: the idea itself, then the reviews' verdicts."""
+    b = request.brief
+    print(f"\n=== Proposal for sign-off: '{b.title}'  (source: {source})")
+    print(f"Problem:         {b.problem}")
+    print(f"What the AI does: {b.proposed_ai_role}")
+    print(f"Users:           {b.users}")
+    print(f"Human oversight: {b.human_oversight}")
+    print(f"Personal data:   {b.personal_data}")
+    print(f"Figures:         {_figure(b.monthly_cases, 'cases/month')}; saving "
+          f"{_figure(b.minutes_saved_per_case, 'min/case')}; {_figure(b.hourly_cost_eur, 'EUR/h')}; "
+          f"build {_figure(b.implementation_cost_eur, 'EUR')}; running {_figure(b.monthly_running_cost_eur, 'EUR/month')}")
+    for question in b.open_questions:
+        print("  open question:", question)
+    print("\n--- Reviews")
+    for name, verdict in request.review_verdicts.items():
+        print(f"  {name:<15} {verdict}")
+
+
+def ask_human(request: SignOffRequest, reviewer: str, source: str = "-") -> SignOffDecision:
+    show_proposal(request, source)
     memo = request.memo
-    print(f"\n=== Board recommendation for '{request.title}': {LABELS[memo.recommendation]}")
+    print(f"\n=== Board recommendation: {LABELS[memo.recommendation]}")
     print(memo.rationale)
     for condition in memo.conditions:
         print("  condition:", condition)
+    for disagreement in memo.disagreements:
+        print("  disagreement:", disagreement)
     answer = _ask("\nAccept [a], override [o] or defer [d]? ").strip().lower()[:1] or "d"
     if answer == "a":
         return SignOffDecision(decision="accept", final_recommendation=memo.recommendation, reviewer_name=reviewer)
@@ -46,13 +72,13 @@ def ask_human(request: SignOffRequest, reviewer: str) -> SignOffDecision:
     return SignOffDecision(decision="defer", final_recommendation="pending", reviewer_name=reviewer)
 
 
-async def triage(text: str, interactive: bool, reviewer: str) -> TriageResult:
+async def triage(text: str, interactive: bool, reviewer: str, source: str = "-") -> TriageResult:
     workflow = build_workflow()                  # a fresh workflow per proposal: no shared state
     result = await workflow.run(text)
     requests = result.get_request_info_events()
     if requests:                                 # the workflow paused for the human sign-off
         request = requests[0]
-        decision = (ask_human(request.data, reviewer) if interactive else
+        decision = (ask_human(request.data, reviewer, source) if interactive else
                     SignOffDecision(decision="defer", final_recommendation="pending", reviewer_name=reviewer,
                                     comment="Non-interactive run: waiting for a human decision."))
         result = await workflow.run(responses={request.request_id: decision})
@@ -87,7 +113,7 @@ async def main() -> int:
     for source, text in jobs:
         print(f"\n### Triage: {source}")
         try:
-            result = await triage(text, interactive=not args.no_input, reviewer=args.reviewer)
+            result = await triage(text, interactive=not args.no_input, reviewer=args.reviewer, source=source)
         except Exception as error:               # one failed proposal must not stop a batch
             failures += 1
             print(f"FAILED: {type(error).__name__}: {str(error)[:300]}")
