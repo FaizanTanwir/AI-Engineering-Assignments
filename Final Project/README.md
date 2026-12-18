@@ -33,6 +33,7 @@ all in one MAF `WorkflowBuilder` graph. Code decides the route; the agents do th
 | Live-run evidence | `examples/live_run/` (the six sample proposals), `examples/consistency/` (proposals 01 and 04, three runs each): `memo.md` + `record.json` per run |
 | Evidence before the fixes | `examples/before_fixes/`: the first interactive run (01, signed off by a person) and the first live batch (two failed reviews, an assumed build cost); the fixes are listed in `docs/spec.md`, section 5 |
 | Agents table | `AI Engineering - Agents.pptx` |
+| Agent Design Canvas | `AI Engg-Agent Design Canvas.pdf` (page 1: problem framing, tasks, success criteria, data; page 2: the agents) |
 | Report | `Final project report.docx` |
 | Sample data and knowledge | `data/proposals/` (6 synthetic proposals), `knowledge/` (5 study notes from public sources) |
 | Tests | `tests/` (18 offline tests and a fake model) |
