@@ -1,0 +1,57 @@
+{
+  "path": "needs_refinement",
+  "verdict": {
+    "decision": "allow",
+    "category": "none",
+    "reason": "The proposal is a general statement about using AI in marketing and does not contain any disallowed content."
+  },
+  "brief": {
+    "title": "AI for marketing",
+    "problem": "The proposal does not specify a current problem, stating only that competitors are using AI.",
+    "proposed_ai_role": "The proposal does not specify what the AI would do.",
+    "users": "The proposal does not specify who would use the AI.",
+    "monthly_cases": null,
+    "minutes_saved_per_case": null,
+    "hourly_cost_eur": null,
+    "implementation_cost_eur": null,
+    "monthly_running_cost_eur": null,
+    "data_sources": [],
+    "human_oversight": "The proposal does not specify human oversight.",
+    "personal_data": "unclear",
+    "assumptions": [
+      "The proposal is a general statement of intent rather than a specific use case."
+    ],
+    "open_questions": [
+      "What specific marketing task or process is intended to be improved?",
+      "Who are the intended users of this AI solution?",
+      "What data sources would the AI utilize?",
+      "What is the current problem or inefficiency being addressed?"
+    ],
+    "completeness": "insufficient"
+  },
+  "reviews": {},
+  "memo": null,
+  "sign_off": null,
+  "calls": [
+    {
+      "agent": "gatekeeper",
+      "model": "gpt-oss-safeguard-20b",
+      "latency_ms": 1595,
+      "input_tokens": 398,
+      "output_tokens": 72,
+      "tool_calls": [],
+      "attempts": 1,
+      "warnings": []
+    },
+    {
+      "agent": "intake_analyst",
+      "model": "Qwen3.8-Flash-Next-NVFP4",
+      "latency_ms": 4577,
+      "input_tokens": 1038,
+      "output_tokens": 261,
+      "tool_calls": [],
+      "attempts": 1,
+      "warnings": []
+    }
+  ]
+}
