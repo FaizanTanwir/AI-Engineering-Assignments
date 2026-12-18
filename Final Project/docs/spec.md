@@ -13,6 +13,8 @@ A multi-agent system on Microsoft Agent Framework (MAF) that triages proposals f
   first live run** on the real models. The acceptance criteria in section 6 were therefore fixed before any
   live result existed; the live results are judged against them, not the other way round.
 - **Rule from here on.** A change to behaviour is written into this file first, then into the code.
+- **After the first live run** (proposal 01, interactive): three changes, the last three rows of section 5.
+  The expected outcomes and acceptance criteria in section 6 were not changed.
 
 ## 1. Specification (Agent Design Canvas, page 1)
 
@@ -54,12 +56,12 @@ proposals in `data/proposals/`. No personal or company data.
 | Agent | Purpose | Inputs | Success / stop | Tools | External knowledge | Memory | Guardrails |
 |---|---|---|---|---|---|---|---|
 | gatekeeper (GPT OSS Safeguard 20B) | Block prompt injection and malicious requests; nothing else | Proposal | One valid `GateVerdict` (allow / block) | none | none | none | Pattern pre-screen runs first; a block from either check wins; if the model fails, the run continues on the pattern check with a warning |
-| intake_analyst (Qwen3.8 Flash) | Turn free text into a structured brief | Proposal | Valid `UseCaseBrief`; `completeness` decides the route | none | none | none | Numbers only if stated, otherwise null; one repair for invalid JSON |
-| value_reviewer (Qwen3.8 Flash) | Value case | Brief | Valid `ValueReview` | `estimate_value` | none | none | Every number from the tool; warning if a number appears without a tool call |
+| intake_analyst (Qwen3.8 Flash) | Turn free text into a structured brief | Proposal | Valid `UseCaseBrief` (incl. stated build and running costs); `completeness` decides the route | none | none | none | Numbers only if stated, otherwise null; handling time is not time saved; one repair for invalid JSON |
+| value_reviewer (Qwen3.8 Flash) | Value case | Brief | Valid `ValueReview` | `estimate_value` | none | none | Every number from the tool; no scenarios with assumed volumes or savings; warnings if a number appears without a tool call or although the brief lacks the inputs |
 | feasibility_reviewer (Qwen3.8 Flash) | Buildable? Is an agent needed at all? | Brief | Valid `FeasibilityReview` | `search_guidance` | delivery-feasibility notes | none | Cites only real knowledge files (checked in code); warning if it did not search |
 | responsible_ai_reviewer (Qwen3.8 Flash) | Risk tier, GDPR, security risks | Brief | Valid `ResponsibleAIReview` | `search_guidance` (twice) | EU AI Act, GDPR, OWASP, NIST notes | none | Citations checked; warning if fewer than two searches; triage opinion, not legal advice |
 | triage_chair (Qwen3.8 27B) | Combine the reviews into a memo | Brief + three reviews | Valid `TriageMemo` | none | none | workflow state (brief) | `enforce_policy` in code: prohibited practice -> do not proceed; no agent needed + simpler alternative -> no "proceed"; fallback memo if it fails |
-| Human sign-off (person) | Final decision | Memo | Accept / override / defer | CLI prompt via `request_info` | none | recorded in the run record | Mandatory before any decision |
+| Human sign-off (person) | Final decision | Source, brief, the three review verdicts and the memo | Accept / override / defer | CLI prompt via `request_info` | none | recorded in the run record | Mandatory before any decision; the person sees the idea, not only the memo |
 
 Shared limits for every agent call: temperature 0, at most 4,000 output tokens, 120 s timeout, one retry or
 repair, at most 6 model round trips and 8 tool calls per agent run. The JSON schema is part of the
@@ -131,6 +133,9 @@ sign-off, all in one MAF `WorkflowBuilder` graph (`triage/workflow.py`).
 | `estimate_value` returns `adoption_rate_used` | A model read a result computed at 70% adoption as "100% of cases". |
 | Failed calls keep their record; chair fallback memo; stricter grounding checks (two searches for the responsible-AI reviewer, citations normalised) | Failures must stay visible as evidence and must not sink the board. |
 | `run.py --fake` and three extra tests | Run the full board without a VPN; lock in the guardrail and failure-handling fixes. |
+| Sign-off shows the source, the brief and the review verdicts before the memo (first live run) | The interactive sign-off showed only a title and the memo: the person could not see the idea being judged (a rubber-stamp risk). |
+| Brief gains `implementation_cost_eur` and `monthly_running_cost_eur`; intake prompt: handling time is not time saved (first live run) | Proposal 01 states a 25,000 EUR build and 400 EUR/month running cost; the brief had no field for them, so the value reviewer assumed 30,000 EUR (grounding drift, Lecture 4). |
+| Value prompt forbids illustrative scenarios for missing inputs; code warning `value reported from assumed inputs` (first live run) | The value reviewer modelled an assumed 3-minute saving although its instructions said not to guess; the tool-call check cannot see invented tool inputs. |
 
 ## 6. Acceptance criteria for the live run (fixed before the first live run)
 
