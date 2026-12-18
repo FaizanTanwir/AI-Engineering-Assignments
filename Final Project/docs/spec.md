@@ -13,7 +13,8 @@ A multi-agent system on Microsoft Agent Framework (MAF) that triages proposals f
   first live run** on the real models. The acceptance criteria in section 6 were therefore fixed before any
   live result existed; the live results are judged against them, not the other way round.
 - **Rule from here on.** A change to behaviour is written into this file first, then into the code.
-- **After the first live run** (proposal 01, interactive): three changes, the last three rows of section 5.
+- **After the first live run** (proposal 01, interactive): three changes; after the first live batch: one change
+  (the last four rows of section 5).
   The expected outcomes and acceptance criteria in section 6 were not changed.
 
 ## 1. Specification (Agent Design Canvas, page 1)
@@ -136,6 +137,7 @@ sign-off, all in one MAF `WorkflowBuilder` graph (`triage/workflow.py`).
 | Sign-off shows the source, the brief and the review verdicts before the memo (first live run) | The interactive sign-off showed only a title and the memo: the person could not see the idea being judged (a rubber-stamp risk). |
 | Brief gains `implementation_cost_eur` and `monthly_running_cost_eur`; intake prompt: handling time is not time saved (first live run) | Proposal 01 states a 25,000 EUR build and 400 EUR/month running cost; the brief had no field for them, so the value reviewer assumed 30,000 EUR (grounding drift, Lecture 4). |
 | Value prompt forbids illustrative scenarios for missing inputs; code warning `value reported from assumed inputs` (first live run) | The value reviewer modelled an assumed 3-minute saving although its instructions said not to guess; the tool-call check cannot see invented tool inputs. |
+| Repair attempt runs with tools off and server-enforced JSON (`tool_choice=none`, `response_format`); the first attempt is unchanged (first live batch) | Two reviews failed in the batch on JSON syntax slips at the end of long answers (a missing final `}`, a mismatched `}]`; reproduced live, other attempts on the same input were valid). The old repair re-ran the whole tool loop (up to 6 more searches) and could slip again. Enforced JSON is unreliable together with tools, but the repair needs no tools. |
 
 ## 6. Acceptance criteria for the live run (fixed before the first live run)
 
