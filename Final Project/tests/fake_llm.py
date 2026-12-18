@@ -65,7 +65,7 @@ def answer(body: dict) -> dict:
     called = {c["function"]["name"] for m in messages if m.get("role") == "assistant"
               for c in (m.get("tool_calls") or [])}
     pending = [t["function"] for t in tools if t["function"]["name"] not in called]
-    if pending:                                  # call the next unused tool
+    if pending and body.get("tool_choice") != "none":   # call the next unused tool
         fn = pending[0]
         args = {k: ("emotion recognition workplace" if v.get("type") == "string" else 3)
                 for k, v in fn.get("parameters", {}).get("properties", {}).items()

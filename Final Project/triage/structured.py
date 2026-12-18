@@ -69,18 +69,22 @@ async def run_structured(agent: Agent, prompt: str, model_cls: type[T], model_na
                          max_attempts: int = 2, timeout_s: float | None = None) -> tuple[T, CallMeta]:
     """One agent call that returns a validated `model_cls`, with at most one repair.
 
-    A failed attempt is an invalid answer, a timeout or a service error. Invalid answers
-    get a repair request; timeouts and service errors are retried as they were.
+    A failed attempt is an invalid answer, a timeout or a service error. Timeouts and
+    service errors are retried as they were. An invalid answer gets a repair request that
+    runs with tools off and server-enforced JSON: the model already has its answer and only
+    has to rewrite it, and enforced JSON (unreliable together with tool calls) removes the
+    syntax slips seen in long answers, such as a missing final brace.
     """
     timeout_s = timeout_s or config.CALL_TIMEOUT_S
     started = time.perf_counter()
     conversation: list[Message] = [Message("user", [prompt])]
     meta = CallMeta(agent=agent.name or "agent", model=model_name, latency_ms=0)
     last_error: Exception | None = None
+    repair_options: dict | None = None        # set after an invalid answer
     for attempt in range(1, max_attempts + 1):
         meta.attempts = attempt
         try:
-            response = await asyncio.wait_for(agent.run(conversation), timeout_s)
+            response = await asyncio.wait_for(agent.run(conversation, options=repair_options), timeout_s)
         except TimeoutError as error:
             last_error = error
             meta.warnings.append(f"attempt {attempt}: no answer within {timeout_s:.0f} s")
@@ -102,6 +106,7 @@ async def run_structured(agent: Agent, prompt: str, model_cls: type[T], model_na
             conversation += [Message("assistant", [response.text or ""]),
                              Message("user", [f"That answer was not valid ({str(error)[:300]}). "
                                               "Answer again with the JSON object only."])]
+            repair_options = {"tool_choice": "none", "response_format": model_cls}
     meta.latency_ms = int((time.perf_counter() - started) * 1000)
     raise StructuredCallError(
         f"{agent.name}: no valid JSON after {max_attempts} attempts: {last_error}", meta)
